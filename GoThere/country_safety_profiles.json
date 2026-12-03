@@ -154,9 +154,9 @@
       "pregnant": "IMSS or Seguro Popular successor (IMSS-Bienestar) provides basic maternity care. Private maternity hospitals in CDMX, Guadalajara, Monterrey are affordable and English-friendly (~MXN 80,000 vaginal, MXN 120,000 c-section).",
       "neurodivergent": "Adult ND diagnosis primarily private (~MXN 5,000–15,000). CDMX and Guadalajara have a growing ND-aware therapist community. Limited public infrastructure.",
       "senior": "Temporary/Permanent Resident visa with passive income (~USD $2,500/month temporary, $4,300 permanent). INAPAM senior discount card for residents 60+. Lake Chapala, San Miguel de Allende, Mérida, Playa del Carmen are established expat-senior hubs.",
-      "trans": "At least 22 of 32 states, including Mexico City, allow administrative gender marker change by self ID; CDMX's Clínica Condesa provides free HRT. Protection and access drop off sharply elsewhere, so choose the state carefully. [Human Rights Watch state tracker, 2025]",
+      "trans": "27 of 32 states, including Mexico City, allow birth certificate gender correction by administrative process, but only for people born in that state, so Americans without a Mexican birth certificate cannot use it. Free HRT exists only in Mexico City, for residents without public health coverage who have a Mexican birth certificate; plan on private care. The Constitution and many state laws ban discrimination based on gender identity. [Human Rights Watch state tracker, 2025; reviewed by CAIT, Dec 2026]",
       "trans_sources": [{"label": "Human Rights Watch: gender recognition by state", "url": "https://www.hrw.org/feature/2025/03/11/gender-recognition-mexico-state"}],
-      "trans_verified": "2026-11-03",
+      "trans_verified": "2026-12-03",
       "poc": "Federal law (LFPED) and CONAPRED protect against racial and ethnic discrimination; large expat and diverse communities in CDMX, Guadalajara and the coasts, though colorism and treatment of Afro-Mexican and Indigenous people are documented issues. [LFPED; CONAPRED]"
     }
   }
