@@ -12,7 +12,8 @@ enum NotificationOpenTracking {
         ("docexp_", "document_expiry"),
         ("cita_", "cita_reminder"),
         ("event_", "calendar_event"),
-        ("timeline_", "timeline")
+        ("timeline_", "timeline"),
+        ("settled_", "settled_deadline")
     ]
 
     static func properties(identifier: String,

@@ -34,6 +34,12 @@ final class PartnerLinks: ObservableObject {
 
     func isPartner(_ provider: MoneyProvider, countryId: String) -> Bool { link(provider.id, countryId) != nil }
 
+    /// Tracking link for a feed partner id (Settled mode CTAs), or nil when that partner is
+    /// not live in the app feed (e.g. web_only partners). nil means: hide the CTA.
+    func url(forPartnerId id: String, countryId: String) -> URL? {
+        link(Self.aliases[id] ?? id, countryId).flatMap(URL.init(string:))
+    }
+
     private func link(_ id: String, _ countryId: String) -> String? {
         urls["\(id)@\(countryId)"] ?? urls[id]
     }

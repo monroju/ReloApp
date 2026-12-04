@@ -14,9 +14,25 @@ extension Notification.Name {
 final class DeepLinkRouter: ObservableObject {
     static let shared = DeepLinkRouter()
     @Published var pendingRoute: String?
+    /// Settled mode sheet request (gothere://settled[/rule/<id>]), shown by MainTabView.
+    @Published var settledRequest: SettledRequest?
+
+    struct SettledRequest: Identifiable, Equatable {
+        let id = UUID()
+        let rule: String?
+    }
 
     func open(_ url: URL) {
         guard url.scheme?.lowercased() == "gothere" else { return }
+        if let rule = SettledDeepLinkParser.rule(from: url) {
+            #if DEBUG
+            if url.query?.contains("debug_flag=1") == true { SettledFlag.setDebugOverride(true) }
+            #endif
+            Analytics.log(.deepLinkOpened, properties: ["route": "settled"])
+            guard SettledFlag.isOn else { return }
+            settledRequest = SettledRequest(rule: rule.isEmpty ? nil : rule)
+            return
+        }
         // gothere://decision parses "decision" as the host; gothere:///decision as the path.
         let route = (url.host ?? url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/")))
             .lowercased()
@@ -81,6 +97,22 @@ struct MainTabView: View {
         }
         .onAppear { consumePendingDeepLink() }
         .onChange(of: deepLinks.pendingRoute) { consumePendingDeepLink() }
+        .sheet(item: $deepLinks.settledRequest) { req in
+            NavigationStack {
+                SettledView(highlightRule: req.rule)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close") { deepLinks.settledRequest = nil }
+                        }
+                    }
+            }
+            .environmentObject(purchaseManager)
+        }
+        .task {
+            // Settled mode: keep reminders and the Localista bridge doc fresh (no-op without a profile).
+            SettledStore.shared.rescheduleReminders()
+            if SettledFlag.isOn { SettledStore.shared.syncProfile() }
+        }
     }
 
     private func consumePendingDeepLink() {

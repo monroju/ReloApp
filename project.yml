@@ -35,6 +35,7 @@ targets:
       - path: GoThere/descent_chains.json
       - path: GoThere/country_safety_profiles.json
       - path: GoThere/care_continuity_profiles.json
+      - path: GoThere/Settled/es_rules.json
       - path: GoThere/poi
         type: folder
     settings:

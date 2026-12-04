@@ -39,6 +39,7 @@ enum PromoApp: String {
 enum CrossPromoPlacement: String {
     case settings
     case resources
+    case settled
 }
 
 enum CrossPromo {

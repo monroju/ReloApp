@@ -65,6 +65,14 @@ enum AnalyticsEvent: String {
     case planbDocState = "planb_doc_state"               // props `cc`, `kind`, `state`
     case planbScoreViewed = "planb_score_viewed"         // prop `score_bucket`
     case planbPaywallShown = "planb_paywall_shown"       // prop `reason`
+
+    // Settled mode (post move). Same names as Android. Never log dates or profile values.
+    case settledModeEntered = "settled_mode_entered"         // props `permit_type`, `source`
+    case deadlineReminderOpened = "deadline_reminder_opened" // props `rule_id`, `days_before`
+    case renewalPackOpened = "renewal_pack_opened"           // props `permit_type`, `locked`
+    case partnerCtaClicked = "partner_cta_clicked"           // props `partner`, `rule_id`, `placement`, `is_partner`
+    case daysTrackerTripAdded = "days_tracker_trip_added"    // prop `open_trip`
+    case localistaCardClicked = "localista_card_clicked"     // prop `placement`
 }
 
 enum Analytics {
