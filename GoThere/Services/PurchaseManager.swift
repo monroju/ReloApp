@@ -84,6 +84,14 @@ final class PurchaseManager: ObservableObject {
     static let productEuropeBundle = "com.gothere.europe_bundle"
     static let productAmericasBundle = "com.gothere.americas_bundle"
 
+    // Settled mode (post move). Ids mirror Settled/es_rules.json "skus". Not yet created in
+    // ASC: `loadProducts` simply doesn't return them until they are. They unlock Settled paid
+    // features only, never country content, and never count as the all-access subscription.
+    static let productSettledAnnual = "com.gothere.settled_annual"          // auto-renewable
+    static let productResidencyPass = "com.gothere.residency_pass"          // non-consumable, multi year
+    static let productBundleSettledLocalista = "com.gothere.bundle_settled_localista" // placeholder, not loaded
+    static let settledProducts: Set<String> = [productSettledAnnual, productResidencyPass]
+
     /// Countries unlocked by the Europe region bundle. Excludes Spain (always free).
     static let europeBundleCountries: [String] = [
         "portugal", "ireland", "italy", "germany", "poland", "hungary", "uk_ancestry"
@@ -133,6 +141,11 @@ final class PurchaseManager: ObservableObject {
     /// subscription, the legacy `all_countries` lifetime IAP, OR both region bundles.
     /// Wired into `isCountryUnlocked(_:)` so new SKUs unlock content without changing
     /// existing call sites.
+    /// Settled mode paid features: any all-access route, or a Settled product.
+    var hasSettledAccess: Bool {
+        hasAllAccess || !ownedSKUs.isDisjoint(with: Self.settledProducts)
+    }
+
     var hasAllAccess: Bool {
         // Paid-install buyers from before the freemium pivot keep everything, forever.
         // Checked first because it's a local, offline-safe answer.
@@ -238,7 +251,10 @@ final class PurchaseManager: ObservableObject {
                 Self.productAllAccessMonthly,
                 Self.productAllAccessAnnual,
                 Self.productEuropeBundle,
-                Self.productAmericasBundle
+                Self.productAmericasBundle,
+                // Settled mode.
+                Self.productSettledAnnual,
+                Self.productResidencyPass
             ]
             let loaded = try await Product.products(for: productIds)
             guard !loaded.isEmpty else { return false }
@@ -297,14 +313,19 @@ final class PurchaseManager: ObservableObject {
     /// `report: nil` is used at launch so existing entitlements don't re-fire as fresh purchases.
     private func reconcileEntitlements(report: AnalyticsEvent?) async {
         var seenSubscription = false
+        var seenSettledAnnual = false
         for await result in StoreTransaction.currentEntitlements {
             if let transaction = try? checkVerified(result) {
                 await updatePurchased(transaction, report: report)
-                if transaction.productType == .autoRenewable {
+                // The Settled plan is auto-renewable too, but must not keep all-access alive.
+                if transaction.productID == Self.productSettledAnnual {
+                    seenSettledAnnual = transaction.revocationDate == nil
+                } else if transaction.productType == .autoRenewable {
                     seenSubscription = true
                 }
             }
         }
+        if !seenSettledAnnual { ownedSKUs.remove(Self.productSettledAnnual) }
         if !seenSubscription, subscriptionStatus.isActive {
             // The previously-active sub is gone from currentEntitlements — treat as expired.
             subscriptionStatus = .expired

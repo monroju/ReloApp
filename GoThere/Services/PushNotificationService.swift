@@ -141,6 +141,14 @@ extension PushNotificationService: UNUserNotificationCenterDelegate {
             userInfo: request.content.userInfo,
             isRemote: request.trigger is UNPushNotificationTrigger)
         Analytics.log(.notificationOpened, properties: props)
+        // Settled mode reminders carry a deep link to their rule.
+        if request.identifier.hasPrefix(SettledReminderPlan.prefix),
+           let link = request.content.userInfo["deeplink"] as? String, let url = URL(string: link) {
+            let ruleId = SettledDeepLinkParser.rule(from: url) ?? ""
+            Analytics.log(.deadlineReminderOpened, properties: [
+                "rule_id": ruleId, "days_before": request.content.userInfo["days_before"] as? Int ?? -1])
+            Task { @MainActor in DeepLinkRouter.shared.open(url) }
+        }
     }
 }
 

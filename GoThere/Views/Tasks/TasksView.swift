@@ -36,6 +36,13 @@ struct TasksView: View {
                     .padding(.top, 8)
                     .padding(.bottom, 4)
 
+                // Settled mode entry (post move, flag settled_mode, Spain only).
+                if countrySelection.current == "spain" && SettledFlag.isOn {
+                    SettledEntryCard { DeepLinkRouter.shared.settledRequest = .init(rule: nil) }
+                        .padding(.horizontal)
+                        .padding(.bottom, 4)
+                }
+
                 // Plan B entry for people with no move date (PLAN_B_SPEC 4.1).
                 if MoveProfileStore.targetMoveDate == nil {
                     PlanBHomeCard()
