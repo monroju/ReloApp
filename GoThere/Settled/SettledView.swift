@@ -213,6 +213,9 @@ struct RenewalPackView: View {
 struct DaysTrackerView: View {
     let profile: SettledProfile
     let paid: Bool
+
+    /// "1 day" / "N days".
+    private func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
     let openPaywall: (String) -> Void
     @ObservedObject private var store = SettledStore.shared
     @State private var adding = false
@@ -224,11 +227,11 @@ struct DaysTrackerView: View {
             let today = SDay.today()
             let s = DaysTracker.summary(trips: store.trips, arrival: profile.arrival, year: today.year, today: today, config: config, permitType: profile.permitType)
             VStack(alignment: .leading, spacing: 4) {
-                Text("\(s.daysInCountry) days in Spain in \(String(s.year))").font(.headline)
+                Text("\(days(s.daysInCountry)) in Spain in \(String(s.year))").font(.headline)
                 Text("Tax residency starts above \(config.taxThresholdDays) days.").font(.caption)
-                Text("\(s.daysAbroad) days abroad this year")
-                Text("Longest absence: \(s.longestAbsence) days")
-                if let cur = s.currentAbsence { Text("Away now: \(cur) days") }
+                Text("\(days(s.daysAbroad)) abroad this year")
+                Text("Longest absence: \(days(s.longestAbsence))")
+                if let cur = s.currentAbsence { Text("Away now: \(days(cur))") }
                 ForEach(Array(s.warnings).sorted { $0.rawValue < $1.rawValue }, id: \.self) { w in
                     Text(warningText(w)).font(.caption).foregroundStyle(.red)
                 }
