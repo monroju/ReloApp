@@ -96,16 +96,21 @@ struct PaywallView: View {
         .buttonStyle(.plain)
     }
 
+    /// Opened from Settled mode: same products, Settled copy in the header.
+    private var isSettled: Bool { source.hasPrefix("settled") }
+
     private var header: some View {
         VStack(spacing: 12) {
-            Image(systemName: "globe.americas.fill")
+            Image(systemName: isSettled ? "house.fill" : "globe.americas.fill")
                 .font(.system(size: 60))
                 .foregroundColor(.goPrimary)
 
-            Text("Unlock More Destinations")
+            Text(isSettled ? "Unlock Settled in Spain" : "Unlock More Destinations")
                 .font(.title2.bold())
 
-            Text("Spain and Canada are free. Pick the plan that fits — subscribe for everything, pay once for lifetime, grab a region bundle, or unlock a single country.")
+            Text(isSettled
+                 ? "Your full timeline, renewal pack, tax calendar and days tracker. Included in All Access, along with every country. Deadline reminders stay free."
+                 : "Spain and Canada are free. Pick the plan that fits — subscribe for everything, pay once for lifetime, grab a region bundle, or unlock a single country.")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
