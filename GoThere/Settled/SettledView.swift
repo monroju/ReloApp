@@ -214,8 +214,8 @@ struct DaysTrackerView: View {
     let profile: SettledProfile
     let paid: Bool
 
-    /// "1 day" / "N days".
-    private func days(_ n: Int) -> String { n == 1 ? "1 day" : "\(n) days" }
+    /// "1 day" / "N days" (plural variations in Localizable.xcstrings, key "%lld days").
+    private func days(_ n: Int) -> String { String(localized: "\(n) days") }
     let openPaywall: (String) -> Void
     @ObservedObject private var store = SettledStore.shared
     @State private var adding = false

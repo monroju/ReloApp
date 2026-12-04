@@ -10106,6 +10106,986 @@
           }
         }
       }
+    },
+    "Settled in Spain": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya vives en España"
+          }
+        }
+      }
+    },
+    "General information, not legal or tax advice. Rules change; check the source or a professional before you act.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información general, no asesoramiento legal ni fiscal. Las normas cambian; revisa la fuente o consulta a un profesional antes de actuar."
+          }
+        }
+      }
+    },
+    "Edit details": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar datos"
+          }
+        }
+      }
+    },
+    "See your full timeline, renewal pack, tax calendar and days tracker. Reminders stay free.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ve tu calendario completo, el pack de renovación, el calendario fiscal y el contador de días. Los avisos siguen siendo gratis."
+          }
+        }
+      }
+    },
+    "Unlock Settled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear Settled"
+          }
+        }
+      }
+    },
+    "Your timeline": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu calendario"
+          }
+        }
+      }
+    },
+    "Add your TIE / permit expiry date to see more deadlines.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la fecha de caducidad de tu TIE / permiso para ver más plazos."
+          }
+        }
+      }
+    },
+    "Add your padrón registration date to see more deadlines.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade tu fecha de empadronamiento para ver más plazos."
+          }
+        }
+      }
+    },
+    "Renewal pack": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pack de renovación"
+          }
+        }
+      }
+    },
+    "Tax calendar": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendario fiscal"
+          }
+        }
+      }
+    },
+    "Days in Spain": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Días en España"
+          }
+        }
+      }
+    },
+    "Leave Settled mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salir del modo Settled"
+          }
+        }
+      }
+    },
+    "Ongoing": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuo"
+          }
+        }
+      }
+    },
+    "Today": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoy"
+          }
+        }
+      }
+    },
+    "Unlock with GoThere Settled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquéalo con GoThere Settled"
+          }
+        }
+      }
+    },
+    "Varies / check with a professional": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Varía / consulta a un profesional"
+          }
+        }
+      }
+    },
+    "This date has passed. Update your dates if you already did this.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta fecha ya pasó. Actualiza tus fechas si ya hiciste este trámite."
+          }
+        }
+      }
+    },
+    "Last checked: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Última revisión: %@"
+          }
+        }
+      }
+    },
+    "Official source": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuente oficial"
+          }
+        }
+      }
+    },
+    "More info": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más información"
+          }
+        }
+      }
+    },
+    "Practice the DGT test with PassDGT": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practica el examen de la DGT con PassDGT"
+          }
+        }
+      }
+    },
+    "Get help with this": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pide ayuda con esto"
+          }
+        }
+      }
+    },
+    "Partner link: GoThere may earn a commission at no extra cost to you.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enlace de un socio: GoThere puede recibir una comisión sin coste extra para ti."
+          }
+        }
+      }
+    },
+    "What you need for your renewal. Add it to your task list to tick things off.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que necesitas para tu renovación. Añádelo a tu lista de tareas para irlo marcando."
+          }
+        }
+      }
+    },
+    "Added to your tasks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido a tus tareas"
+          }
+        }
+      }
+    },
+    "Add to my tasks": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a mis tareas"
+          }
+        }
+      }
+    },
+    "Get help with your renewal": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pide ayuda con tu renovación"
+          }
+        }
+      }
+    },
+    "Add your permit expiry date to build your renewal pack.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añade la fecha de caducidad de tu permiso para preparar tu pack de renovación."
+          }
+        }
+      }
+    },
+    "%@ in Spain in %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ en España en %2$@"
+          }
+        }
+      }
+    },
+    "Tax residency starts above %lld days.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La residencia fiscal empieza a partir de %lld días."
+          }
+        }
+      }
+    },
+    "%@ abroad this year": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ fuera este año"
+          }
+        }
+      }
+    },
+    "Longest absence: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausencia más larga: %@"
+          }
+        }
+      }
+    },
+    "Away now: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fuera ahora: %@"
+          }
+        }
+      }
+    },
+    "The days you leave and come back count as days in Spain.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los días en que sales y vuelves cuentan como días en España."
+          }
+        }
+      }
+    },
+    "Still away": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigo fuera"
+          }
+        }
+      }
+    },
+    "Delete trip": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar viaje"
+          }
+        }
+      }
+    },
+    "Add a trip": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir un viaje"
+          }
+        }
+      }
+    },
+    "Back up trips to my account": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar copia de mis viajes en mi cuenta"
+          }
+        }
+      }
+    },
+    "Off: trips stay on this phone only.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado: los viajes se quedan solo en este teléfono."
+          }
+        }
+      }
+    },
+    "You're close to the tax residency threshold. Check your tax position.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estás cerca del umbral de residencia fiscal. Revisa tu situación fiscal."
+          }
+        }
+      }
+    },
+    "An absence is close to 90 days. Digital nomad guidance limits long absences; check before you travel more.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una ausencia se acerca a los 90 días. Las pautas para nómadas digitales limitan las ausencias largas; compruébalo antes de volver a viajar."
+          }
+        }
+      }
+    },
+    "You've spent a lot of this year abroad. Non-lucrative renewals need more than 183 days a year in Spain.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Has pasado mucho tiempo fuera este año. La renovación de la no lucrativa exige más de 183 días al año en España."
+          }
+        }
+      }
+    },
+    "Left Spain": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salida de España"
+          }
+        }
+      }
+    },
+    "Back in Spain": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vuelta a España"
+          }
+        }
+      }
+    },
+    "This trip overlaps another one.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este viaje se solapa con otro."
+          }
+        }
+      }
+    },
+    "The return date is before the leave date.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La fecha de vuelta es anterior a la de salida."
+          }
+        }
+      }
+    },
+    "Get Spain news in plain English": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noticias de España explicadas en inglés sencillo"
+          }
+        }
+      }
+    },
+    "Localista explains new rules, trámites and local news for your city.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Localista te explica las nuevas normas, los trámites y las noticias locales de tu ciudad."
+          }
+        }
+      }
+    },
+    "Get Localista": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descargar Localista"
+          }
+        }
+      }
+    },
+    "We use these dates only to work out your deadlines. Optional dates can be added later.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo usamos estas fechas para calcular tus plazos. Las fechas opcionales puedes añadirlas más tarde."
+          }
+        }
+      }
+    },
+    "Permit type": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de permiso"
+          }
+        }
+      }
+    },
+    "Non-lucrative": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lucrativa"
+          }
+        }
+      }
+    },
+    "Digital nomad": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nómada digital"
+          }
+        }
+      }
+    },
+    "Student": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estudiante"
+          }
+        }
+      }
+    },
+    "Dates": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fechas"
+          }
+        }
+      }
+    },
+    "Arrival date in Spain": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de llegada a España"
+          }
+        }
+      }
+    },
+    "TIE / permit issue date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de expedición del TIE / permiso"
+          }
+        }
+      }
+    },
+    "TIE / permit expiry date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de caducidad del TIE / permiso"
+          }
+        }
+      }
+    },
+    "Padrón registration date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de empadronamiento"
+          }
+        }
+      }
+    },
+    "Social Security registration date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de alta en la Seguridad Social"
+          }
+        }
+      }
+    },
+    "About you": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobre ti"
+          }
+        }
+      }
+    },
+    "Nationality": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nacionalidad"
+          }
+        }
+      }
+    },
+    "US": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EE. UU."
+          }
+        }
+      }
+    },
+    "UK": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reino Unido"
+          }
+        }
+      }
+    },
+    "EU": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "UE"
+          }
+        }
+      }
+    },
+    "Driving licence from": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permiso de conducir de"
+          }
+        }
+      }
+    },
+    "No licence": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin permiso"
+          }
+        }
+      }
+    },
+    "Age": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edad"
+          }
+        }
+      }
+    },
+    "Under 65": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menos de 65"
+          }
+        }
+      }
+    },
+    "65 or over": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "65 o más"
+          }
+        }
+      }
+    },
+    "I file US taxes (US citizen or green card)": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Declaro impuestos en EE. UU. (ciudadano o green card)"
+          }
+        }
+      }
+    },
+    "I'm on the Beckham regime": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estoy acogido a la Ley Beckham"
+          }
+        }
+      }
+    },
+    "Save and switch to Settled mode": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar y pasar al modo Settled"
+          }
+        }
+      }
+    },
+    "Not set": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin fecha"
+          }
+        }
+      }
+    },
+    "Already living in Spain?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Ya vives en España?"
+          }
+        }
+      }
+    },
+    "Switch to Settled mode: we track your permit renewal, padrón, licence and tax dates and remind you before each one.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activa el modo Settled: seguimos la renovación de tu permiso, el padrón, el permiso de conducir y tus fechas de impuestos, y te avisamos antes de cada una."
+          }
+        }
+      }
+    },
+    "I've moved": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya me mudé"
+          }
+        }
+      }
+    },
+    "Next: %@, %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Próximo: %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abrir"
+          }
+        }
+      }
+    },
+    "Due today. Tap for details.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vence hoy. Toca para ver los detalles."
+          }
+        }
+      }
+    },
+    "Unlock Settled in Spain": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea Settled en España"
+          }
+        }
+      }
+    },
+    "Your full timeline, renewal pack, tax calendar and days tracker. Included in All Access, along with every country. Deadline reminders stay free.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu calendario completo, el pack de renovación, el calendario fiscal y el contador de días. Incluido en All Access, junto con todos los países. Los avisos de plazos siguen siendo gratis."
+          }
+        }
+      }
+    },
+    "in %lld days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in %lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "in %lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "en %lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days ago": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day ago"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days ago"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "hace %lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "hace %lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld day"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld days"
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld día"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld días"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Due in %lld days. Tap for details.": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Due in %lld day. Tap for details."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Due in %lld days. Tap for details."
+                }
+              }
+            }
+          }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Vence en %lld día. Toca para ver los detalles."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "Vence en %lld días. Toca para ver los detalles."
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version": "1.0"

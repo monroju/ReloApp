@@ -11,6 +11,9 @@
     "convenio_fee_65plus_eur": "€157",
     "renta_campaign": "8 April to 30 June 2026 (tax year 2025); 25 June if you pay by direct debit"
   },
+  "values_es": {
+    "renta_campaign": "del 8 de abril al 30 de junio de 2026 (ejercicio 2025); hasta el 25 de junio si pagas por domiciliación"
+  },
   "tracker": {
     "tax_threshold_days": 183,
     "warn_days_in_country": 150,
@@ -44,6 +47,19 @@
         "Tax and Social Security status certificates, if you have any obligations",
         "Regional integration report (helps, not mandatory)"
       ],
+      "es": {
+        "title": "Caduca tu autorización de residencia no lucrativa",
+        "explanation": "Tu primera autorización no lucrativa dura 1 año y cada renovación dura 2 años (RD 1155/2024, arts. 61.4 y 64.7). Algunas gestorías hablan de hasta 4 años; el reglamento dice 2. Para renovar tienes que haber pasado más de 183 días en España en cada año natural, mantener un seguro médico privado sin interrupciones y demostrar medios económicos suficientes. También se tiene en cuenta estar al corriente con Hacienda y la Seguridad Social.",
+        "checklist": [
+          "Solicitud de renovación (EX-01) y tasa 790 código 052",
+          "Pasaporte y TIE en vigor",
+          "Prueba de medios económicos para los próximos 2 años",
+          "Seguro médico privado sin interrupciones, válido para todo el nuevo periodo",
+          "Prueba de más de 183 días al año en España (sellos del pasaporte, registro de viajes)",
+          "Certificados de estar al corriente con Hacienda y la Seguridad Social, si tienes obligaciones",
+          "Informe de integración de tu comunidad autónoma (ayuda, no es obligatorio)"
+        ]
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
       "last_verified": "2026-12-04",
       "disputed": true,
@@ -68,6 +84,18 @@
         "Health insurance or Social Security cover with no gaps",
         "Tax and Social Security status certificates"
       ],
+      "es": {
+        "title": "Caduca tu autorización de nómada digital",
+        "explanation": "Un visado de nómada digital del consulado dura hasta 1 año; una autorización pedida desde España dura hasta 3 años, y las renovaciones duran 2 años (Ley 14/2013, art. 74 quinquies). La ley no fija un plazo concreto para renovar este permiso, así que la mayoría de asesores recomienda presentarla unos 60 días antes de que caduque. Confirma los plazos con la UGE o con un abogado.",
+        "checklist": [
+          "Solicitud de renovación ante la UGE (Unidad de Grandes Empresas)",
+          "Pasaporte y TIE en vigor",
+          "Prueba de que sigue la relación de trabajo en remoto (contrato o cartas de clientes)",
+          "Prueba de ingresos para el próximo periodo",
+          "Seguro médico o cobertura de la Seguridad Social sin interrupciones",
+          "Certificados de estar al corriente con Hacienda y la Seguridad Social"
+        ]
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-10074",
       "secondary_url": "https://one.gob.es/en/procedures/residence-application-digital-nomads",
       "last_verified": "2026-12-04",
@@ -92,6 +120,17 @@
         "Proof of funds",
         "Health insurance with no gaps"
       ],
+      "es": {
+        "title": "Caduca tu autorización de estancia por estudios",
+        "explanation": "La estancia por estudios se prorroga por la duración de tu curso. Pide la prórroga antes de que caduque tu tarjeta actual, con prueba de que sigues matriculado y avanzando, además de medios económicos y seguro médico. Los requisitos dependen de tu curso, así que revisa la hoja informativa oficial para tu caso.",
+        "checklist": [
+          "Solicitud de prórroga y tasa",
+          "Pasaporte y TIE en vigor",
+          "Matrícula del próximo curso y prueba de que aprobaste el anterior",
+          "Prueba de medios económicos",
+          "Seguro médico sin interrupciones"
+        ]
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -114,6 +153,16 @@
         "Proof you still meet the conditions of your permit",
         "Health cover with no gaps"
       ],
+      "es": {
+        "title": "Caduca tu autorización de residencia",
+        "explanation": "La mayoría de las autorizaciones de residencia en España se renuevan antes de que caduque la tarjeta. Los requisitos dependen de tu tipo de permiso, así que revisa la hoja informativa oficial de tu permiso o consulta a un abogado con tiempo.",
+        "checklist": [
+          "Solicitud de renovación y tasa de tu tipo de permiso",
+          "Pasaporte y TIE en vigor",
+          "Prueba de que sigues cumpliendo las condiciones de tu permiso",
+          "Cobertura médica sin interrupciones"
+        ]
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -131,6 +180,10 @@
       "title": "Renewal window opens",
       "explanation": "You can file your non-lucrative renewal during the 2 months before your permit expires. Filing early in the window gives you time to fix missing documents. While the renewal is being processed your current permit stays valid.",
       "checklist": [],
+      "es": {
+        "title": "Se abre el plazo de renovación",
+        "explanation": "Puedes presentar la renovación de tu residencia no lucrativa en los 2 meses antes de que caduque tu autorización. Presentarla al principio del plazo te da tiempo para corregir documentos que falten. Mientras se tramita la renovación, tu autorización actual sigue siendo válida."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -151,6 +204,15 @@
         "Proof of address (rental contract or deeds)",
         "Your town hall's renewal form or online procedure"
       ],
+      "es": {
+        "title": "Renueva tu empadronamiento",
+        "explanation": "Los residentes de fuera de la UE sin residencia de larga duración tienen que renovar su inscripción en el padrón cada 2 años. Si no lo haces, el ayuntamiento puede darte de baja sin avisar (Ley 7/1985, art. 16.1). Necesitas el padrón al día para renovaciones, sanidad y mucho más. Cómo se renueva (en línea, con cita, documentos) depende de tu ayuntamiento.",
+        "checklist": [
+          "Pasaporte y TIE",
+          "Prueba de domicilio (contrato de alquiler o escrituras)",
+          "Formulario o trámite en línea de renovación de tu ayuntamiento"
+        ]
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-5392",
       "secondary_url": "https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/residencia/registrar-nuevo-domicilio",
       "last_verified": "2026-12-04",
@@ -172,6 +234,15 @@
         "DGT theory exam",
         "Practical driving test"
       ],
+      "es": {
+        "title": "Tu permiso de conducir de EE. UU. deja de valer en España",
+        "explanation": "Un permiso de fuera de la UE vale 6 meses desde que pasas a ser residente. España no tiene convenio de canje con EE. UU. ni con ningún estado, así que para seguir conduciendo tienes que aprobar el examen teórico y el práctico españoles. Contamos desde la fecha más temprana que nos diste (llegada o permiso), para que el aviso nunca llegue tarde.",
+        "checklist": [
+          "Reconocimiento médico y psicotécnico (centro de reconocimiento)",
+          "Examen teórico de la DGT",
+          "Examen práctico de conducir"
+        ]
+      },
       "source_url": "https://www.dgt.es/nuestros-servicios/permisos-de-conducir/permisos-extranjeros-y-de-fuerzas-y-cuerpos-de-seguridad/canjes-de-permisos/canjes-de-permisos-extranjeros/index.html",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -194,6 +265,16 @@
         "Medical certificate (centro de reconocimiento)",
         "Fee and photo"
       ],
+      "es": {
+        "title": "Canjea tu permiso de conducir del Reino Unido",
+        "explanation": "Desde marzo de 2023 los permisos del Reino Unido se pueden canjear por uno español sin examen. Solo puedes conducir con el permiso británico durante 6 meses desde que pasas a ser residente, así que pide cita para el canje en la DGT antes. Contamos desde la fecha más temprana que nos diste (llegada o permiso).",
+        "checklist": [
+          "Cita previa para el canje en la DGT",
+          "Permiso del Reino Unido, pasaporte y TIE",
+          "Certificado médico (centro de reconocimiento)",
+          "Tasa y foto"
+        ]
+      },
       "source_url": "https://sede.dgt.gob.es/es/permisos-de-conducir/canjes-de-permisos/canjes-de-permisos-extranjeros/extracomunitarios/canje-paises-G1-SL-SP-UK/?pais=gb",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -210,6 +291,10 @@
       "title": "Non-EU licence: 6 months to exchange or retest",
       "explanation": "A non-EU licence is valid for 6 months after you become a resident. Some countries have an exchange agreement with Spain; for the rest you must pass the Spanish tests. Check the DGT list for your country. We count from the earliest date you gave us (arrival or permit).",
       "checklist": [],
+      "es": {
+        "title": "Permiso de fuera de la UE: 6 meses para canjearlo o examinarte",
+        "explanation": "Un permiso de fuera de la UE vale 6 meses desde que pasas a ser residente. Algunos países tienen convenio de canje con España; con el resto tienes que aprobar los exámenes españoles. Consulta la lista de la DGT para tu país. Contamos desde la fecha más temprana que nos diste (llegada o permiso)."
+      },
       "source_url": "https://www.dgt.es/nuestros-servicios/permisos-de-conducir/permisos-extranjeros-y-de-fuerzas-y-cuerpos-de-seguridad/canjes-de-permisos/canjes-de-permisos-extranjeros/index.html",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -227,6 +312,10 @@
       "title": "Public healthcare pay-in scheme becomes available",
       "explanation": "After 1 continuous year registered on the padrón you can join the public health system through the convenio especial, at {convenio_fee_under65_eur} a month under 65. It is signed with your region's health service, so the process differs by region. NLV renewals ask for private health insurance, so check before you cancel it.",
       "checklist": [],
+      "es": {
+        "title": "Ya puedes pagar por la sanidad pública",
+        "explanation": "Tras 1 año seguido empadronado puedes entrar en la sanidad pública con el convenio especial, por {convenio_fee_under65_eur} al mes si tienes menos de 65 años. Se firma con el servicio de salud de tu comunidad, así que el trámite cambia según la región. La renovación de la no lucrativa pide seguro médico privado, así que compruébalo antes de cancelarlo."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-8190",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -243,6 +332,10 @@
       "title": "Public healthcare pay-in scheme becomes available",
       "explanation": "After 1 continuous year registered on the padrón you can join the public health system through the convenio especial, at {convenio_fee_65plus_eur} a month from age 65. It is signed with your region's health service, so the process differs by region. NLV renewals ask for private health insurance, so check before you cancel it.",
       "checklist": [],
+      "es": {
+        "title": "Ya puedes pagar por la sanidad pública",
+        "explanation": "Tras 1 año seguido empadronado puedes entrar en la sanidad pública con el convenio especial, por {convenio_fee_65plus_eur} al mes a partir de los 65 años. Se firma con el servicio de salud de tu comunidad, así que el trámite cambia según la región. La renovación de la no lucrativa pide seguro médico privado, así que compruébalo antes de cancelarlo."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-8190",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -259,6 +352,10 @@
       "title": "Eligible for long-term residence",
       "explanation": "After 5 years of continuous legal residence you can apply for long-term residence, which ends the renewal cycle. Absences of up to 6 months at a time, and 10 months in total over the 5 years, don't break continuity (longer limits apply for work trips). We count from your arrival; your real start is your first permit date.",
       "checklist": [],
+      "es": {
+        "title": "Ya puedes pedir la residencia de larga duración",
+        "explanation": "Tras 5 años de residencia legal y continuada puedes pedir la residencia de larga duración, que pone fin a las renovaciones. Las ausencias de hasta 6 meses seguidos, y de 10 meses en total en los 5 años, no rompen la continuidad (hay límites más largos para viajes de trabajo). Contamos desde tu llegada; la fecha real de inicio es la de tu primer permiso."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -276,6 +373,10 @@
       "title": "Eligible to apply for Spanish citizenship",
       "explanation": "US and UK citizens can apply for Spanish nationality after 10 years of legal, continuous residence (Código Civil, art. 22.1), and must pass the DELE A2 Spanish exam and the CCSE culture exam. You must also declare that you renounce your previous nationality (art. 23). The US generally does not treat that declaration alone as giving up US citizenship, but confirm your own case with a professional.",
       "checklist": [],
+      "es": {
+        "title": "Ya puedes pedir la nacionalidad española",
+        "explanation": "Los ciudadanos de EE. UU. y del Reino Unido pueden pedir la nacionalidad española tras 10 años de residencia legal y continuada (Código Civil, art. 22.1), y deben aprobar el examen de español DELE A2 y el examen de cultura CCSE. También tienes que declarar que renuncias a tu nacionalidad anterior (art. 23). En general, EE. UU. no considera que esa declaración por sí sola suponga perder la ciudadanía estadounidense, pero confirma tu caso con un profesional."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763",
       "last_verified": "2026-12-04",
       "disputed": true,
@@ -292,6 +393,10 @@
       "title": "Spanish tax residency: more than 183 days",
       "explanation": "You are tax resident in Spain for a calendar year if you spend more than 183 days here, if your main business or economic interests are here, or (as a presumption) if your spouse and minor children live here. Short trips away still count as days in Spain unless you prove tax residence elsewhere. Use the days tracker to watch your count.",
       "checklist": [],
+      "es": {
+        "title": "Residencia fiscal en España: más de 183 días",
+        "explanation": "Eres residente fiscal en España en un año natural si pasas aquí más de 183 días, si aquí está el núcleo principal de tus actividades o intereses económicos o (como presunción) si tu cónyuge y tus hijos menores viven aquí. Los viajes cortos fuera siguen contando como días en España salvo que demuestres residencia fiscal en otro país. Usa el contador de días para seguir tu cuenta."
+      },
       "source_url": "https://sede.agenciatributaria.gob.es/Sede/no-residentes/residencia-personas-fisicas-juridicas/persona-fisica-residente-espana.html",
       "secondary_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764",
       "last_verified": "2026-12-04",
@@ -311,6 +416,10 @@
       "title": "Last day to opt into the Beckham regime (Modelo 149)",
       "explanation": "Digital nomads working as employees can opt into the special tax regime for incoming workers by filing Modelo 149 within 6 months of the start date on your Social Security registration. You must not have been tax resident in Spain in the previous 5 years. Self-employed nomads qualify only through other routes. Get advice before you file: it is not always worth it.",
       "checklist": [],
+      "es": {
+        "title": "Último día para acogerte a la Ley Beckham (Modelo 149)",
+        "explanation": "Los nómadas digitales que trabajan por cuenta ajena pueden acogerse al régimen especial de trabajadores desplazados presentando el Modelo 149 en los 6 meses siguientes a la fecha de alta en la Seguridad Social. No puedes haber sido residente fiscal en España en los 5 años anteriores. Los autónomos solo pueden acogerse por otras vías. Pide asesoramiento antes de presentarlo: no siempre compensa."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-6820",
       "secondary_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764",
       "last_verified": "2026-12-04",
@@ -329,6 +438,10 @@
       "title": "Beckham regime ends",
       "explanation": "The special regime covers the year you became tax resident plus the 5 following tax years (IRPF art. 93). From the next year you are taxed like any resident, on worldwide income, and may need Modelo 720 for assets abroad. Plan with an adviser before this date. We count from your Social Security start year.",
       "checklist": [],
+      "es": {
+        "title": "Termina tu régimen Beckham",
+        "explanation": "El régimen especial cubre el año en que pasaste a ser residente fiscal y los 5 ejercicios siguientes (Ley del IRPF, art. 93). Desde el año siguiente tributas como cualquier residente, por tu renta mundial, y puede que tengas que presentar el Modelo 720 por bienes en el extranjero. Planifícalo con un asesor antes de esta fecha. Contamos desde tu año de alta en la Seguridad Social."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -346,6 +459,10 @@
       "title": "Modelo 720: assets abroad",
       "explanation": "If you are tax resident and hold more than {m720_threshold_eur} abroad in any one category (accounts, securities, property), file Modelo 720 between 1 January and 31 March. For accounts, both the 31 December balance and the last-quarter average count. After the first filing you only file again if a category grows by more than €20,000.",
       "checklist": [],
+      "es": {
+        "title": "Modelo 720: bienes en el extranjero",
+        "explanation": "Si eres residente fiscal y tienes más de {m720_threshold_eur} en el extranjero en alguna categoría (cuentas, valores, inmuebles), presenta el Modelo 720 entre el 1 de enero y el 31 de marzo. En las cuentas cuentan tanto el saldo a 31 de diciembre como el saldo medio del último trimestre. Después de la primera declaración solo vuelves a presentarlo si una categoría sube más de 20.000 €."
+      },
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2013-954",
       "secondary_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2007-15984",
       "last_verified": "2026-12-04",
@@ -364,6 +481,10 @@
       "title": "Spanish income tax return (Renta, Modelo 100)",
       "explanation": "Tax residents file the annual Renta return in spring. The last campaign ran {renta_campaign}. Dates are set each year, so check the Agencia Tributaria before you file. The Basque Country and Navarra run their own campaigns.",
       "checklist": [],
+      "es": {
+        "title": "Declaración de la Renta (Modelo 100)",
+        "explanation": "Los residentes fiscales presentan la declaración anual de la Renta en primavera. La última campaña fue {renta_campaign}. Las fechas se fijan cada año, así que revisa la Agencia Tributaria antes de presentarla. El País Vasco y Navarra tienen sus propias campañas."
+      },
       "source_url": "https://sede.agenciatributaria.gob.es/Sede/todas-noticias/2026/abril/8/inicio-campana-renta-patrimonio-2025.html",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -381,6 +502,10 @@
       "title": "US tax payment due (interest starts)",
       "explanation": "Living abroad gives you an automatic extension to file until 15 June, but not to pay: interest runs on any tax not paid by 15 April. Pay an estimate now if you expect to owe.",
       "checklist": [],
+      "es": {
+        "title": "Pago de impuestos en EE. UU. (empiezan los intereses)",
+        "explanation": "Vivir fuera te da una prórroga automática para presentar hasta el 15 de junio, pero no para pagar: se cobran intereses sobre el impuesto no pagado a 15 de abril. Paga una estimación ahora si crees que vas a deber."
+      },
       "source_url": "https://www.irs.gov/publications/p54",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -398,6 +523,10 @@
       "title": "US federal return due (expat extension)",
       "explanation": "US citizens and residents living abroad on 15 April get an automatic 2-month extension to file, to 15 June. Attach a statement saying you qualify. You can ask for a further extension to 15 October with Form 4868.",
       "checklist": [],
+      "es": {
+        "title": "Declaración federal de EE. UU. (prórroga para expatriados)",
+        "explanation": "Los ciudadanos y residentes de EE. UU. que viven fuera el 15 de abril tienen una prórroga automática de 2 meses para presentar, hasta el 15 de junio. Adjunta una nota indicando que cumples los requisitos. Puedes pedir otra prórroga hasta el 15 de octubre con el Formulario 4868."
+      },
       "source_url": "https://www.irs.gov/individuals/international-taxpayers/us-citizens-and-resident-aliens-abroad-where-and-when-to-file-and-pay",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -415,6 +544,10 @@
       "title": "FBAR (FinCEN 114) due",
       "explanation": "If your foreign accounts together were worth more than {fbar_threshold_usd} at any time last year, file an FBAR. It is due 15 April with an automatic extension to 15 October, no request needed.",
       "checklist": [],
+      "es": {
+        "title": "Vence el FBAR (FinCEN 114)",
+        "explanation": "Si tus cuentas en el extranjero sumaron más de {fbar_threshold_usd} en algún momento del año pasado, presenta el FBAR. Vence el 15 de abril con prórroga automática hasta el 15 de octubre, sin tener que pedirla."
+      },
       "source_url": "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -431,6 +564,10 @@
       "title": "FBAR extended deadline",
       "explanation": "Last day for an FBAR covering accounts over {fbar_threshold_usd}, using the automatic extension from 15 April.",
       "checklist": [],
+      "es": {
+        "title": "Plazo ampliado del FBAR",
+        "explanation": "Último día para presentar el FBAR de cuentas que superaron {fbar_threshold_usd}, usando la prórroga automática desde el 15 de abril."
+      },
       "source_url": "https://www.irs.gov/businesses/small-businesses-self-employed/report-of-foreign-bank-and-financial-accounts-fbar",
       "last_verified": "2026-12-04",
       "disputed": false,
@@ -447,6 +584,10 @@
       "title": "Foreign earned income exclusion",
       "explanation": "For tax year {feie_tax_year} you can exclude up to {feie_cap_usd} of foreign earned income per person (Form 2555), if you meet the bona fide residence or physical presence test. Pensions, dividends and other unearned income don't count. The cap changes every year.",
       "checklist": [],
+      "es": {
+        "title": "Exclusión de ingresos del trabajo en el extranjero (FEIE)",
+        "explanation": "En el ejercicio fiscal {feie_tax_year} puedes excluir hasta {feie_cap_usd} de ingresos del trabajo en el extranjero por persona (Formulario 2555), si cumples la prueba de residencia de buena fe o la de presencia física. Las pensiones, los dividendos y otros ingresos que no vienen del trabajo no cuentan. El límite cambia cada año."
+      },
       "source_url": "https://www.irs.gov/individuals/international-taxpayers/figuring-the-foreign-earned-income-exclusion",
       "secondary_url": "https://www.cpapracticeadvisor.com/2026/04/29/irs-increases-foreign-earned-income-tax-breaks/182444/",
       "last_verified": "2026-12-04",

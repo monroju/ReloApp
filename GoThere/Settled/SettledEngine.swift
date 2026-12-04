@@ -238,10 +238,14 @@ enum SettledEngine {
 
     enum ParseError: Error { case bad(String) }
 
-    static func parse(_ data: Data) throws -> SettledRules {
+    /// `lang` is the app language ("es" for Spanish). With "es", each rule's optional "es" block
+    /// (title, explanation, checklist) and "values_es" replace the English text; facts stay the same.
+    static func parse(_ data: Data, lang: String = "en") throws -> SettledRules {
         guard let o = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw ParseError.bad("root") }
         let country = o["country"] as? String ?? "ES"
-        let values = (o["values"] as? [String: Any] ?? [:]).mapValues { "\($0)" }
+        let es = lang == "es"
+        var values = (o["values"] as? [String: Any] ?? [:]).mapValues { "\($0)" }
+        if es { values.merge((o["values_es"] as? [String: Any] ?? [:]).mapValues { "\($0)" }) { _, new in new } }
         guard let t = o["tracker"] as? [String: Any] else { throw ParseError.bad("tracker") }
         func int(_ k: String) throws -> Int { guard let v = t[k] as? Int else { throw ParseError.bad("tracker.\(k)") }; return v }
         let tracker = SettledTrackerConfig(
@@ -249,11 +253,12 @@ enum SettledEngine {
             dnvAbsenceLimitDays: try int("dnv_absence_limit_days"), warnAbsenceDays: try int("warn_absence_days"),
             generalAbsenceLimitDays: try int("general_absence_limit_days"), warnTotalAbsenceDays: try int("warn_total_absence_days"))
         let skus = o["skus"] as? [String: String] ?? [:]
-        let rules = try (o["rules"] as? [[String: Any]] ?? []).map { try parseRule($0, country) }
+        let rules = try (o["rules"] as? [[String: Any]] ?? []).map { try parseRule($0, country, es: es) }
         return SettledRules(version: o["version"] as? Int ?? 1, country: country, values: values, tracker: tracker, rules: rules, skus: skus)
     }
 
-    private static func parseRule(_ r: [String: Any], _ defaultCountry: String) throws -> SettledRule {
+    private static func parseRule(_ r: [String: Any], _ defaultCountry: String, es: Bool = false) throws -> SettledRule {
+        let t = es ? r["es"] as? [String: Any] : nil
         guard let id = r["id"] as? String else { throw ParseError.bad("rule id") }
         guard let tr = r["trigger"] as? [String: Any], let type = tr["type"] as? String else { throw ParseError.bad("\(id) trigger") }
         let trigger: SettledTrigger
@@ -286,7 +291,8 @@ enum SettledEngine {
             requiresAnchors: Set(a["requires_anchors"] as? [String] ?? []))
         guard let cat = (r["category"] as? String).flatMap(SettledCategory.init(rawValue:)),
               let tier = (r["tier"] as? String).flatMap(SettledTier.init(rawValue:)),
-              let title = r["title"] as? String, let explanation = r["explanation"] as? String,
+              let title = (t?["title"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) ?? r["title"] as? String,
+              let explanation = (t?["explanation"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) ?? r["explanation"] as? String,
               let source = r["source_url"] as? String,
               let verified = (r["last_verified"] as? String).flatMap(SDay.init(iso:)) else { throw ParseError.bad("\(id) fields") }
         let cta = (r["partner_cta"] as? [String: Any]).flatMap { c -> SettledPartnerCta? in
@@ -298,7 +304,7 @@ enum SettledEngine {
         return SettledRule(
             id: id, country: r["country"] as? String ?? defaultCountry, category: cat, topics: r["topics"] as? [String] ?? [],
             appliesTo: applies, trigger: trigger, remindersDaysBefore: r["reminders_days_before"] as? [Int] ?? [],
-            tier: tier, title: title, explanation: explanation, checklist: r["checklist"] as? [String] ?? [],
+            tier: tier, title: title, explanation: explanation, checklist: t?["checklist"] as? [String] ?? r["checklist"] as? [String] ?? [],
             sourceUrl: source, secondaryUrl: secondary, lastVerified: verified,
             disputed: r["disputed"] as? Bool ?? false, variesByRegion: r["varies_by_region"] as? Bool ?? false,
             partnerCta: cta, action: action)

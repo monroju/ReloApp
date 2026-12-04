@@ -44,7 +44,7 @@ final class SettledStore: ObservableObject {
     private init() {
         rules = Bundle.main.url(forResource: "es_rules", withExtension: "json")
             .flatMap { try? Data(contentsOf: $0) }
-            .flatMap { try? SettledEngine.parse($0) }
+            .flatMap { try? SettledEngine.parse($0, lang: Bundle.main.preferredLocalizations.first?.hasPrefix("es") == true ? "es" : "en") }
         let d = UserDefaults.standard
         profile = d.data(forKey: profileKey).flatMap { try? JSONDecoder().decode(SettledProfile.self, from: $0) }
         trips = (d.data(forKey: tripsKey).flatMap { try? JSONDecoder().decode([SettledTrip].self, from: $0) } ?? [])

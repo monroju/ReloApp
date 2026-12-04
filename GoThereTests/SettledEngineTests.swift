@@ -142,4 +142,42 @@ final class SettledEngineTests: XCTestCase {
         let back = try JSONDecoder().decode(SettledProfile.self, from: JSONEncoder().encode(p))
         XCTAssertEqual(p, back)
     }
+
+    // MARK: Spanish (twin of Android SettledSpanishTest)
+
+    func testSpanishRulesSwapTextButKeepFacts() throws {
+        let data = try Data(contentsOf: repoRoot.appendingPathComponent("GoThere/Settled/es_rules.json"))
+        let en = try SettledEngine.parse(data)
+        let es = try SettledEngine.parse(data, lang: "es")
+        XCTAssertEqual(en.rules.count, es.rules.count)
+        for (a, b) in zip(en.rules, es.rules) {
+            XCTAssertEqual(a.id, b.id)
+            XCTAssertNotEqual(a.title, b.title, "\(a.id) title not translated")
+            XCTAssertEqual(a.trigger, b.trigger)
+            XCTAssertEqual(a.sourceUrl, b.sourceUrl)
+            XCTAssertEqual(a.checklist.count, b.checklist.count, "\(a.id) checklist length")
+        }
+        XCTAssertEqual(es.rules.first { $0.id == "es_permit_renewal_nlv" }?.title, "Caduca tu autorización de residencia no lucrativa")
+        XCTAssertTrue(es.values["renta_campaign"]?.hasPrefix("del 8 de abril") == true)
+        XCTAssertTrue(en.values["renta_campaign"]?.hasPrefix("8 April") == true)
+        XCTAssertEqual(en.rules.map(\.title), try SettledEngine.parse(data, lang: "de").rules.map(\.title))
+
+        let p = SettledProfile(permitType: .NLV, permitIssue: nil, permitExpiry: SDay(iso: "2026-01-20"), arrival: SDay(iso: "2025-01-10")!,
+                               padron: SDay(iso: "2025-02-01"), socialSecurity: nil, nationality: .US, licenceCountry: .US,
+                               ageBracket: .UNDER_65, usTaxpayer: true, beckham: false)
+        let today = SDay(iso: "2025-11-01")!
+        let ta = SettledEngine.timeline(p, rules: en, today: today), tb = SettledEngine.timeline(p, rules: es, today: today)
+        XCTAssertEqual(ta.map { "\($0.rule.id) \(String(describing: $0.date))" }, tb.map { "\($0.rule.id) \(String(describing: $0.date))" })
+        for d in tb { XCTAssertNil(d.explanation.range(of: #"\{[a-z0-9_]+\}"#, options: .regularExpression), "\(d.rule.id) unfilled placeholder") }
+    }
+
+    func testCatalogHasSpanishForSettledStrings() throws {
+        let url = repoRoot.appendingPathComponent("GoThere/Localizable.xcstrings")
+        let strings = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any])["strings"] as! [String: Any]
+        for key in ["Settled in Spain", "Your timeline", "%@ in Spain in %@", "%lld days", "in %lld days", "%lld days ago",
+                    "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode"] {
+            let loc = (strings[key] as? [String: Any])?["localizations"] as? [String: Any]
+            XCTAssertNotNil(loc?["es"], "no Spanish for \(key)")
+        }
+    }
 }
