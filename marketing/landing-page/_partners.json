@@ -173,6 +173,66 @@
       "web_only": true,
       "_note": "Approved by operator 2026-11-24. Terms by email 2026-11-12 and 2026-11-23 (Gmail thread 1a1d004789c1d925): 10% referral fee to GoThere, 10% discount for our readers on consultation and visa services. Use /go-there, NOT /gabriel-go-there (duplicate, asked to remove). Consultation 147, currency unconfirmed: do NOT publish a price. Link 302s to /signup and sets a session cookie; utm params do not change that. web_only: site only for now, apps untouched.",
       "enabled": true
+    },
+    {
+      "id": "expedia_stays",
+      "name": "Expedia",
+      "category": "stay",
+      "countries": [
+        "*"
+      ],
+      "blurb": "Hotels and holiday rentals for a scouting trip or your first weeks while you look for a long-term lease. Check the cancellation terms before you book.",
+      "program": "https://creator.expediagroup.com",
+      "affiliate_url": "https://expedia.com/affiliate?siteid=1&landingPage=https%3A%2F%2Fwww.expedia.com%2FHotel-Search%3Fdestination%3D%7Bplace%7D&camref=1110l3vPkz&creativeref=1100l68075",
+      "subid_param": "adref",
+      "web_only": true,
+      "enabled": true,
+      "_note": "Expedia Group Creator Hub (Partnerize), same account as AwayCourt (luxextenebries), approved 2026-12-09. camref = partner, creativeref = link builder creative, adref = our page campaign. {place} is filled per page by partner_box. web_only until the apps have a stay section."
+    },
+    {
+      "id": "booking_stays",
+      "name": "Booking.com",
+      "category": "stay",
+      "countries": [
+        "*"
+      ],
+      "blurb": "Hotels and apartments for a scouting trip or your first weeks. Check the cancellation terms before you book.",
+      "program": "https://booking.cj.com",
+      "affiliate_url": "",
+      "subid_param": "sid",
+      "web_only": true,
+      "enabled": false,
+      "_note": "CJ, Booking.com programme 7864295, application PENDING (AwayCourt account). On approval: CJ deep link with the Booking search URL for {place}, then enable."
+    },
+    {
+      "id": "omio",
+      "name": "Omio",
+      "category": "transport",
+      "countries": [
+        "spain",
+        "portugal",
+        "italy",
+        "ireland",
+        "germany",
+        "hungary",
+        "poland",
+        "uk",
+        "france",
+        "netherlands",
+        "greece",
+        "austria",
+        "belgium",
+        "czechia",
+        "croatia",
+        "switzerland"
+      ],
+      "blurb": "Compare trains, buses and flights across Europe in one search and book in English.",
+      "program": "https://app.impact.com",
+      "affiliate_url": "https://omio.sjv.io/c/8423674/409973/7385",
+      "subid_param": "subId1",
+      "web_only": true,
+      "enabled": true,
+      "_note": "impact.com partner 8423674 (AwayCourt account), Omio program 7385, approved 2026-12-10. Add this site as a channel in that impact account. web_only until the apps have a transport section."
     }
   ],
   "expert_lead": {

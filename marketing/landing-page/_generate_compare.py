@@ -145,6 +145,8 @@ def partner_extras(cfg):
     cats = ["money"] if cfg["campaign"] in ("cmp-work", "cmp-de-ca-work", "cmp-invest") else ["health_insurance", "money"]
     country = "spain" if cfg["path"].startswith("/compare/spain-") else ""
     topic = "spain_visa" if country == "spain" else "general"
+    if country:
+        cats = [*cats, "stay", "transport"]
     return partner_box(cats, country, cfg["campaign"]) + expert_lead_box(topic, cfg["campaign"])
 
 

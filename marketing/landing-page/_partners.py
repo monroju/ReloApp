@@ -14,7 +14,7 @@ Run directly to write /api/partners.json (the apps fetch it) and print status:
 import html
 import json
 from pathlib import Path
-from urllib.parse import urlencode, urlparse, parse_qsl, urlunparse
+from urllib.parse import urlencode, urlparse, parse_qsl, urlunparse, quote_plus
 
 ROOT = Path(__file__).parent
 CFG = json.loads((ROOT / "_partners.json").read_text(encoding="utf-8"))
@@ -43,6 +43,8 @@ HEADINGS = {
     "money": ("Moving your money", "Banks charge 3 to 5% on currency conversion. A cheaper way to move savings and proof of funds:"),
     "planning": ("Not sure which country fits you?", "Before you pick a visa, see which countries match your budget and priorities:"),
     "visa_passive": ("Living on a pension or investment income?", "Compare the passive income visas other countries offer and what each one asks for:"),
+    "stay": ("A place for your first weeks", "Most movers book a short stay for a scouting trip or the first weeks, then sign a lease once they have seen the neighborhoods:"),
+    "transport": ("Getting around Europe", "Trains, buses and flights in one search, for scouting trips and travel once you live there:"),
 }
 
 TOPIC_COPY = {
@@ -74,12 +76,14 @@ def _active(categories, country):
     return out
 
 
-def _tag(url, campaign, subid_param=None):
+def _tag(url, campaign, subid_param=None, place=""):
     """Append our sub-id so the partner dashboard shows which page converted.
 
-    Networks with their own sub-id (impact.com: subId1) get only that param, no utm tags."""
+    Networks with their own sub-id (impact.com: subId1, Expedia: adref) get only that
+    param, no utm tags. "{place}" inside a query value (Expedia's landingPage) becomes
+    the page's city or country, so the partner opens a search for that place."""
     u = urlparse(url)
-    q = dict(parse_qsl(u.query))
+    q = {k: v.replace("{place}", quote_plus(place)) for k, v in parse_qsl(u.query)}
     if subid_param:
         q[subid_param] = campaign
         return urlunparse(u._replace(query=urlencode(q)))
@@ -89,7 +93,9 @@ def _tag(url, campaign, subid_param=None):
     return urlunparse(u._replace(query=urlencode(q)))
 
 
-def partner_box(categories, country="", campaign="site"):
+def partner_box(categories, country="", campaign="site", place=""):
+    """place: city or country name for partners whose link searches a place (stay)."""
+    place = place or country.replace("-", " ").title()
     blocks = []
     for cat in categories:
         ps = _active([cat], country)
@@ -99,7 +105,7 @@ def partner_box(categories, country="", campaign="site"):
         items = "".join(
             f'<li><div><strong>{_e(p["name"])}</strong><span>{_e(p["blurb"])}</span></div>'
             f'<a class="gt-p-btn" rel="sponsored nofollow noopener" target="_blank" '
-            f'data-partner="{_e(p["id"])}" href="{_e(_tag(p["affiliate_url"], campaign, p.get("subid_param")))}">See options &rarr;</a></li>'
+            f'data-partner="{_e(p["id"])}" href="{_e(_tag(p["affiliate_url"], campaign, p.get("subid_param"), place))}">See options &rarr;</a></li>'
             for p in ps)
         blocks.append(f'<h3>{_e(h)}</h3><p>{_e(sub)}</p><ul>{items}</ul>')
     if not blocks:

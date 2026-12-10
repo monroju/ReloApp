@@ -45,6 +45,8 @@ def main():
         nl = "\r\n" if "\r\n" in raw else "\n"
         text = BLOCK_RE.sub("", raw)
         campaign = f"blog-{slug}"[:60]
+        if country:  # stay + transport boxes need a place to search
+            cats = [*cats, "stay", "transport"]
         inner = partner_box(cats, country, campaign) + (expert_lead_box(topic, campaign) if topic else "")
         if inner:
             pos = min((text.find(a) for a in ANCHORS if a in text), default=-1)
