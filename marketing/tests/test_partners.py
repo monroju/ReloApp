@@ -169,3 +169,51 @@ def test_abrazo_not_on_other_countries():
 def test_abrazo_not_in_app_feed():
     feed = json.loads((SITE / "api" / "partners.json").read_text(encoding="utf-8"))
     assert "grupo_abrazo" not in {p["id"] for p in feed["partners"]}
+
+
+# --- Travel partners shared with AwayCourt (Expedia Creator Hub, Omio via impact) ---
+from urllib.parse import parse_qs, urlparse  # noqa: E402
+import html as _html  # noqa: E402
+
+
+def _hrefs(box, pid):
+    return [_html.unescape(h) for h in re.findall(rf'data-partner="{pid}" href="([^"]+)"', box)]
+
+
+def test_expedia_link_searches_the_place_and_tags_adref():
+    [href] = _hrefs(partner_box(["stay"], "spain", "pseo-madrid", "Madrid, Spain"), "expedia_stays")
+    q = parse_qs(urlparse(href).query)
+    assert q["camref"] == ["1110l3vPkz"] and q["adref"] == ["pseo-madrid"]
+    assert "utm_source" not in q
+    landing = parse_qs(urlparse(q["landingPage"][0]).query)
+    assert landing["destination"] == ["Madrid, Spain"]
+
+
+def test_expedia_place_defaults_to_country_name():
+    [href] = _hrefs(partner_box(["stay"], "portugal", "t"), "expedia_stays")
+    landing = parse_qs(urlparse(parse_qs(urlparse(href).query)["landingPage"][0]).query)
+    assert landing["destination"] == ["Portugal"]
+
+
+def test_omio_only_in_europe_with_subid1():
+    [href] = _hrefs(partner_box(["transport"], "spain", "move-es"), "omio")
+    q = parse_qs(urlparse(href).query)
+    assert q["subId1"] == ["move-es"] and "utm_source" not in q
+    assert partner_box(["transport"], "mexico", "t") == ""
+
+
+def test_booking_stays_off_until_cj_approves():
+    assert "booking_stays" not in {p["id"] for p in _active(["stay"], "spain")}
+
+
+def test_travel_partners_not_in_app_feed():
+    feed = json.loads((SITE / "api" / "partners.json").read_text(encoding="utf-8"))
+    assert not {"expedia_stays", "omio", "booking_stays"} & {p["id"] for p in feed["partners"]}
+
+
+def test_generated_pages_carry_travel_partners():
+    for rel in ("spain/madrid/index.html", "move/us-to-pt/index.html", "blog/italy-elective-residency-visa-2026.html"):
+        assert {"expedia_stays", "omio"} <= partners_on(rel), rel
+    for rel in ("move/us-to-mx/index.html", "mexico/tulum/index.html"):
+        got = partners_on(rel)
+        assert "expedia_stays" in got and "omio" not in got, rel
