@@ -237,6 +237,8 @@
   ],
   "expert_lead": {
     "enabled": true,
+    "generic_form": false,
+    "_generic_note": "2026-12-14: generic email form (topics with no signed expert) retired, 0 leads lifetime vs 15 target by 12-15. Partner boxes (Grupo Abrazo) stay.",
     "_note": "Lead list, not a referral yet. We email leads only to introduce a vetted partner and only after they reply yes. Turn off if no partner is signed by 2027-01-11.",
     "topics": [
       "italy_descent",
