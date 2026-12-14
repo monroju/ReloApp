@@ -171,6 +171,8 @@ def expert_lead_box(topic="general", campaign="site"):
     p = _expert_for(topic)
     if p:
         return _expert_partner_box(p, topic, campaign)
+    if not CFG["expert_lead"].get("generic_form", True):
+        return ""  # 2026-12-14: 0 leads by the 12-15 deadline, generic form retired
     q = TOPIC_COPY.get(topic, TOPIC_COPY["general"])
     return (f'<style>{CSS}</style><aside class="gt-partners gt-lead" aria-label="Expert introduction">'
             f'<h3>{_e(q)}</h3>'
