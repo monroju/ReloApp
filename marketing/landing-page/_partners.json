@@ -170,8 +170,7 @@
       "offer": "10% off for GoThere readers: consultations €132.30 instead of €147.",
       "program": "email: hello@everythingisboffo.com",
       "affiliate_url": "https://dashboard.grupoabrazo.com/go-there",
-      "web_only": true,
-      "_note": "Approved by operator 2026-11-24. Terms by email 2026-11-12 and 2026-11-23 (Gmail thread 1a1d004789c1d925): 10% referral fee to GoThere, 10% discount for our readers on consultation and visa services. Use /go-there, NOT /gabriel-go-there (duplicate, asked to remove). Consultation 147, currency unconfirmed: do NOT publish a price. Link 302s to /signup and sets a session cookie; utm params do not change that. web_only: site only for now, apps untouched.",
+      "_note": "In apps feed since 2026-12-21 (operator: Settled renewal CTA). Approved by operator 2026-11-24. Terms by email 2026-11-12 and 2026-11-23 (Gmail thread 1a1d004789c1d925): 10% referral fee to GoThere, 10% discount for our readers on consultation and visa services. Use /go-there, NOT /gabriel-go-there (duplicate, asked to remove). Consultation 147, currency unconfirmed: do NOT publish a price. Link 302s to /signup and sets a session cookie; utm params do not change that. web_only lifted 2026-12-21.",
       "enabled": true
     },
     {
