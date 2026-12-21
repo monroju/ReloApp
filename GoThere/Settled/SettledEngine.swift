@@ -108,7 +108,8 @@ struct SettledPartnerCta: Equatable {
         guard let cta else { return nil }
         let inWindow = daysUntil == nil || cta.showFromDaysBefore == 0 || daysUntil! <= cta.showFromDaysBefore
         guard inWindow else { return nil }
-        return cta.partnerIds.lazy.compactMap { id in urlFor(id).map { (id, $0) } }.first
+        for id in cta.partnerIds { if let url = urlFor(id) { return (id, url) } }
+        return nil
     }
 }
 
