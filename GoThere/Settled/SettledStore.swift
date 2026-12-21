@@ -85,7 +85,8 @@ final class SettledStore: ObservableObject {
     /// Bridge doc for Localista (same Firebase project and uid). Called on save and app open.
     func syncProfile() {
         guard let p = profile, let uid = Auth.auth().currentUser?.uid, let rules else { return }
-        let tl = SettledEngine.timeline(p, rules: rules, today: .today())
+        // Digital ID rows (FNMT certificate) stay on the device.
+        let tl = SettledEngine.bridgeRows(SettledEngine.timeline(p, rules: rules, today: .today()))
         var doc: [String: Any] = [
             "country": p.country, "permitType": p.permitType.rawValue, "arrival": p.arrival.description,
             "nationality": p.nationality.rawValue, "licenceCountry": p.licenceCountry.rawValue,

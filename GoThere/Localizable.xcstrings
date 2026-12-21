@@ -10717,6 +10717,56 @@
         }
       }
     },
+    "Digital certificate (FNMT) expiry date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de caducidad del certificado digital (FNMT)"
+          }
+        }
+      }
+    },
+    "Certificate type": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de certificado"
+          }
+        }
+      }
+    },
+    "Not sure": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lo sé"
+          }
+        }
+      }
+    },
+    "Digital certificate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificado digital"
+          }
+        }
+      }
+    },
+    "Your browser shows the type in the certificate details. Certificates issued before 2026 are RSA. Kept on this phone only.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu navegador muestra el tipo en los detalles del certificado. Los certificados emitidos antes de 2026 son RSA. Solo se guarda en este teléfono."
+          }
+        }
+      }
+    },
     "About you": {
       "localizations": {
         "es": {

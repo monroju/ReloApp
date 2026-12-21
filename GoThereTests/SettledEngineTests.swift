@@ -176,7 +176,7 @@ final class SettledEngineTests: XCTestCase {
         let strings = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any])["strings"] as! [String: Any]
         for key in ["Settled in Spain", "Your timeline", "%@ in Spain in %@", "%lld days", "in %lld days", "%lld days ago",
                     "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode",
-                    "Compare health insurance"] {
+                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure"] {
             let loc = (strings[key] as? [String: Any])?["localizations"] as? [String: Any]
             XCTAssertNotNil(loc?["es"], "no Spanish for \(key)")
         }
@@ -202,5 +202,45 @@ final class SettledEngineTests: XCTestCase {
         XCTAssertNil(SettledPartnerCta.pick(nil, daysUntil: 10) { live[$0] })
         let always = SettledPartnerCta(partnerIds: ["genki"], showFromDaysBefore: 0)
         XCTAssertEqual(SettledPartnerCta.pick(always, daysUntil: 400) { live[$0] }?.1, URL(string: "https://g"))
+    }
+
+    // MARK: FNMT digital certificate (twin of Android SettledPlumbingTest)
+
+    private let fnmtBase = SettledProfile(permitType: .NLV, arrival: SDay(year: 2025, month: 1, day: 10), nationality: .US, licenceCountry: .US)
+
+    private func fnmtRows(_ p: SettledProfile) throws -> [SettledDeadline] {
+        SettledEngine.timeline(p, rules: try rules(), today: SDay(year: 2026, month: 12, day: 21)).filter { $0.rule.category == .DIGITAL_ID }
+    }
+
+    func testFnmtRsaIsCappedAtFnmtLimit() throws {
+        var p = fnmtBase; p.fnmtExpiry = SDay(year: 2030, month: 3, day: 1); p.fnmtKind = .RSA
+        let late = try fnmtRows(p)
+        XCTAssertEqual(late.map(\.rule.id), ["es_fnmt_renewal_rsa"])
+        XCTAssertEqual(late.first?.date, SDay(year: 2028, month: 12, day: 31))
+        XCTAssertEqual(late.first?.reminderDates.first, SDay(year: 2028, month: 11, day: 1))
+        p.fnmtExpiry = SDay(year: 2027, month: 5, day: 1)
+        XCTAssertEqual(try fnmtRows(p).first?.date, SDay(year: 2027, month: 5, day: 1))
+    }
+
+    func testFnmtEccAndUnknownAreNotCapped() throws {
+        for kind in [FnmtKind.ECC, .UNKNOWN, nil] {
+            var p = fnmtBase; p.fnmtExpiry = SDay(year: 2030, month: 3, day: 1); p.fnmtKind = kind
+            let rows = try fnmtRows(p)
+            XCTAssertEqual(rows.map(\.rule.id), ["es_fnmt_renewal"], "\(String(describing: kind))")
+            XCTAssertEqual(rows.first?.date, SDay(year: 2030, month: 3, day: 1))
+        }
+        XCTAssertTrue(try fnmtRows(fnmtBase).isEmpty)
+    }
+
+    func testFnmtStaysOnDevice() throws {
+        var p = fnmtBase; p.fnmtExpiry = SDay(year: 2027, month: 1, day: 10); p.fnmtKind = .ECC
+        XCTAssertEqual(p, try JSONDecoder().decode(SettledProfile.self, from: JSONEncoder().encode(p)))
+        let tl = SettledEngine.timeline(p, rules: try rules(), today: SDay(year: 2026, month: 12, day: 21))
+        XCTAssertTrue(tl.contains { $0.rule.category == .DIGITAL_ID })
+        XCTAssertFalse(SettledEngine.bridgeRows(tl).contains { $0.rule.category == .DIGITAL_ID })
+        // A profile saved before this change (no fnmt keys) still decodes.
+        var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(fnmtBase)) as! [String: Any]
+        old.removeValue(forKey: "fnmtExpiry"); old.removeValue(forKey: "fnmtKind")
+        XCTAssertEqual(fnmtBase, try JSONDecoder().decode(SettledProfile.self, from: JSONSerialization.data(withJSONObject: old)))
     }
 }

@@ -345,6 +345,8 @@ struct SettledProfileForm: View {
     @State private var age: AgeBracket = .UNDER_65
     @State private var usTax = true
     @State private var beckham = false
+    @State private var fnmtExpiry: Date?
+    @State private var fnmtKind: FnmtKind = .UNKNOWN
     @State private var loaded = false
 
     init(initial: SettledProfile?, onSaved: @escaping (SettledProfile) -> Void, onCancel: @escaping () -> Void) {
@@ -386,12 +388,25 @@ struct SettledProfileForm: View {
                 if permit == .DNV { Toggle("I'm on the Beckham regime", isOn: $beckham) }
             }
             Section {
+                OptionalDate(label: "Digital certificate (FNMT) expiry date", value: $fnmtExpiry)
+                if fnmtExpiry != nil {
+                    Picker("Certificate type", selection: $fnmtKind) {
+                        Text("RSA").tag(FnmtKind.RSA); Text("ECC").tag(FnmtKind.ECC); Text("Not sure").tag(FnmtKind.UNKNOWN)
+                    }
+                }
+            } header: {
+                Text("Digital certificate")
+            } footer: {
+                Text("Your browser shows the type in the certificate details. Certificates issued before 2026 are RSA. Kept on this phone only.")
+            }
+            Section {
                 Button(initial == nil ? "Save and switch to Settled mode" : "Save") {
                     onSaved(SettledProfile(
                         permitType: permit, permitIssue: issue.map { SDay($0) }, permitExpiry: expiry.map { SDay($0) },
                         arrival: SDay(arrival), padron: padron.map { SDay($0) }, socialSecurity: ss.map { SDay($0) },
                         nationality: nat, licenceCountry: lic, ageBracket: age, usTaxpayer: usTax,
-                        beckham: beckham && permit == .DNV))
+                        beckham: beckham && permit == .DNV,
+                        fnmtExpiry: fnmtExpiry.map { SDay($0) }, fnmtKind: fnmtExpiry == nil ? nil : fnmtKind))
                 }.buttonStyle(.borderedProminent)
                 if initial != nil { Button("Cancel", action: onCancel) }
             } footer: {
@@ -405,6 +420,7 @@ struct SettledProfileForm: View {
             permit = p.permitType; arrival = p.arrival.localDate; issue = p.permitIssue?.localDate; expiry = p.permitExpiry?.localDate
             padron = p.padron?.localDate; ss = p.socialSecurity?.localDate; nat = p.nationality; lic = p.licenceCountry
             age = p.ageBracket; usTax = p.usTaxpayer; beckham = p.beckham
+            fnmtExpiry = p.fnmtExpiry?.localDate; fnmtKind = p.fnmtKind ?? .UNKNOWN
         }
     }
 }
