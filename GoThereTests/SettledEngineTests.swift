@@ -176,7 +176,7 @@ final class SettledEngineTests: XCTestCase {
         let strings = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any])["strings"] as! [String: Any]
         for key in ["Settled in Spain", "Your timeline", "%@ in Spain in %@", "%lld days", "in %lld days", "%lld days ago",
                     "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode",
-                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure", "Money you need to show", "%lld of %lld ready", "Family members moving with you", "4 or more"] {
+                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure", "Money you need to show", "%lld of %lld ready", "Family members moving with you", "4 or more", "Quarterly check-up", "%lld of %lld in order", "To sort out"] {
             let loc = (strings[key] as? [String: Any])?["localizations"] as? [String: Any]
             XCTAssertNotNil(loc?["es"], "no Spanish for \(key)")
         }
@@ -289,5 +289,65 @@ final class SettledEngineTests: XCTestCase {
     private func XCTUnwrapShim<T>(_ v: T?, file: StaticString = #filePath, line: UInt = #line) throws -> T {
         guard let v else { XCTFail("nil", file: file, line: line); throw NSError(domain: "unwrap", code: 1) }
         return v
+    }
+
+    // MARK: Quarterly check-up (twin of Android SettledPlumbingTest review tests)
+
+    private let reviewBase = SettledProfile(permitType: .NLV, permitIssue: SDay(year: 2025, month: 1, day: 20),
+                                            permitExpiry: SDay(year: 2026, month: 1, day: 20), arrival: SDay(year: 2025, month: 1, day: 10),
+                                            padron: SDay(year: 2025, month: 2, day: 1), nationality: .US, licenceCountry: .US, usTaxpayer: true)
+
+    func testReviewSeasonEdges() {
+        XCTAssertEqual(SettledEngine.reviewSeason(SDay(year: 2027, month: 1, day: 1)), "Q1")
+        XCTAssertEqual(SettledEngine.reviewSeason(SDay(year: 2027, month: 3, day: 31)), "Q1")
+        XCTAssertNil(SettledEngine.reviewSeason(SDay(year: 2027, month: 4, day: 1)))
+        XCTAssertNil(SettledEngine.reviewSeason(SDay(year: 2027, month: 9, day: 30)))
+        XCTAssertEqual(SettledEngine.reviewSeason(SDay(year: 2026, month: 10, day: 1)), "Q4")
+        XCTAssertEqual(SettledEngine.reviewPeriod(SDay(year: 2026, month: 12, day: 31)), "2026-Q4")
+        XCTAssertNil(SettledEngine.reviewPeriod(SDay(year: 2026, month: 6, day: 15)))
+    }
+
+    func testReviewQuestionsFollowProfile() throws {
+        let r = try rules()
+        XCTAssertEqual(SettledEngine.reviewQuestions(r, reviewBase, season: "Q4").map(\.id),
+                       ["rv_health_cover", "rv_days", "rv_funds", "rv_assets_abroad", "rv_fbar_balances", "rv_padron",
+                        "rv_digital_id", "rv_licence"])
+        let q1 = SettledEngine.reviewQuestions(r, reviewBase, season: "Q1").map(\.id)
+        XCTAssertTrue(q1.contains("rv_renta_docs") && !q1.contains("rv_days"))
+        var uk = reviewBase; uk.permitType = .DNV; uk.nationality = .UK; uk.licenceCountry = .UK; uk.usTaxpayer = false
+        XCTAssertFalse(SettledEngine.reviewQuestions(r, uk, season: "Q4").map(\.id).contains("rv_fbar_balances"))
+        var student = reviewBase; student.permitType = .STUDENT; student.nationality = .OTHER; student.licenceCountry = .NONE; student.usTaxpayer = false
+        XCTAssertEqual(SettledEngine.reviewQuestions(r, student, season: "Q4").map(\.id), ["rv_days", "rv_assets_abroad", "rv_padron", "rv_digital_id"])
+        let health = try XCTUnwrapShim(r.review.first { $0.id == "rv_health_cover" })
+        XCTAssertEqual(SettledEngine.reviewRule(r, uk, health)?.id, "es_permit_renewal_dnv")
+    }
+
+    func testReviewResultScoreAndGaps() throws {
+        let qs = SettledEngine.reviewQuestions(try rules(), reviewBase, season: "Q4")
+        let partial = SettledEngine.reviewResult(qs, answers: ["rv_padron": false, "rv_health_cover": true])
+        XCTAssertEqual(partial.yes, 1); XCTAssertEqual(partial.answered, 2); XCTAssertFalse(partial.complete)
+        var answers = Dictionary(uniqueKeysWithValues: qs.map { ($0.id, true) })
+        answers["rv_padron"] = false; answers["rv_funds"] = false; answers["rv_licence"] = false
+        let res = SettledEngine.reviewResult(qs, answers: answers)
+        XCTAssertTrue(res.complete)
+        XCTAssertEqual(res.yes, 5); XCTAssertEqual(res.total, 8); XCTAssertEqual(res.scorePct, 62)
+        XCTAssertEqual(res.gaps.map(\.id), ["rv_funds", "rv_padron", "rv_licence"])
+        XCTAssertEqual(SettledEngine.reviewResult([], answers: [:]).scorePct, 0)
+    }
+
+    func testReviewRulesAreValid() throws {
+        let en = try rules()
+        let es = try SettledEngine.parse(Data(contentsOf: repoRoot.appendingPathComponent("GoThere/Settled/es_rules.json")), lang: "es")
+        let ids = Set(en.rules.map(\.id))
+        XCTAssertEqual(en.review.count, 9)
+        XCTAssertEqual(Set(en.review.map(\.id)).count, en.review.count)
+        for (a, b) in zip(en.review, es.review) {
+            XCTAssertTrue(!a.ruleIds.isEmpty && a.ruleIds.allSatisfy { ids.contains($0) }, a.id)
+            XCTAssertTrue(!a.seasons.isEmpty && a.seasons.isSubset(of: ["Q1", "Q4"]), a.id)
+            XCTAssertTrue(!a.text.isEmpty && !a.task.isEmpty, a.id)
+            XCTAssertNotEqual(a.text, b.text, a.id)
+            XCTAssertNotEqual(a.task, b.task, a.id)
+            XCTAssertEqual(a.ruleIds, b.ruleIds, a.id)
+        }
     }
 }

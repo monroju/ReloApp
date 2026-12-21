@@ -77,6 +77,30 @@ final class SettledStore: ObservableObject {
         UserDefaults.standard.set(Array(readyKeys), forKey: readyKey)
     }
 
+    // MARK: Quarterly check-up (device only), one dictionary per period such as "2026-Q4"
+
+    private static let reviewPrefix = "settled.review.v1."
+    private static let reviewLoggedPrefix = "settled.review.logged."
+
+    func reviewAnswers(_ period: String) -> [String: Bool] {
+        UserDefaults.standard.dictionary(forKey: Self.reviewPrefix + period) as? [String: Bool] ?? [:]
+    }
+
+    func setReviewAnswer(_ period: String, id: String, yes: Bool) {
+        var now = reviewAnswers(period)
+        now[id] = yes
+        UserDefaults.standard.set(now, forKey: Self.reviewPrefix + period)
+        objectWillChange.send()
+    }
+
+    /// True the first time it is called for `period`: the completed event fires once per check-up.
+    func markReviewLogged(_ period: String) -> Bool {
+        let key = Self.reviewLoggedPrefix + period
+        if UserDefaults.standard.bool(forKey: key) { return false }
+        UserDefaults.standard.set(true, forKey: key)
+        return true
+    }
+
     func clear() {
         profile = nil
         trips = []
@@ -84,6 +108,9 @@ final class SettledStore: ObservableObject {
         let d = UserDefaults.standard
         d.removeObject(forKey: profileKey); d.removeObject(forKey: tripsKey); d.removeObject(forKey: backupKey); d.removeObject(forKey: readyKey)
         readyKeys = []
+        for key in d.dictionaryRepresentation().keys where key.hasPrefix(Self.reviewPrefix) || key.hasPrefix(Self.reviewLoggedPrefix) {
+            d.removeObject(forKey: key)
+        }
         Self.cancelReminders()
         if let uid = Auth.auth().currentUser?.uid {
             let col = Firestore.firestore().collection("users").document(uid).collection("settled")

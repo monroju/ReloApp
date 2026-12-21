@@ -74,6 +74,12 @@ struct SettledView: View {
                 Section("Renewal pack") { RenewalPackView(profile: p, timeline: tl, paid: paid, openPaywall: openPaywall) }
                 Section("Tax calendar") { ForEach(tax) { d in deadlineRow(d).id(d.rule.id) } }
                 Section("Days in Spain") { DaysTrackerView(profile: p, paid: paid, openPaywall: openPaywall) }
+                if let rules = store.rules, let period = SettledEngine.reviewPeriod(.today()),
+                   !SettledEngine.reviewQuestions(rules, p, season: String(period.suffix(2))).isEmpty {
+                    Section("Quarterly check-up") {
+                        ReviewView(profile: p, rules: rules, period: period, paid: paid, openPaywall: openPaywall)
+                    }
+                }
                 Section { LocalistaCard(placement: "settled") }
                 Section {
                     Button("Leave Settled mode", role: .destructive) { store.clear() }
@@ -234,6 +240,84 @@ struct RenewalPackView: View {
         let tasks = r.rule.checklist.map {
             TaskItem(title: $0, category: "Phase 5: Residency Follow-up", dueAt: due, countryId: countryId,
                      links: [AppLink(label: "Source", url: r.rule.sourceUrl)])
+        }
+        Task {
+            do { try await TaskRepository.shared.insertTasks(tasks); added = true } catch { }
+        }
+    }
+}
+
+/// Quarterly check-up (Q1 / Q4). Twin of Android ReviewSection. Free shows the 3 most urgent gaps;
+/// paid shows every gap and can add them to tasks. Answers stay on the device.
+struct ReviewView: View {
+    let profile: SettledProfile
+    let rules: SettledRules
+    let period: String
+    let paid: Bool
+    let openPaywall: (String) -> Void
+    @ObservedObject private var store = SettledStore.shared
+    @State private var added = false
+
+    private var season: String { String(period.suffix(2)) }
+    private var questions: [SettledReviewQuestion] { SettledEngine.reviewQuestions(rules, profile, season: season) }
+
+    var body: some View {
+        let answers = store.reviewAnswers(period)
+        let result = SettledEngine.reviewResult(questions, answers: answers)
+        Text("A few quick questions to catch problems before they become deadlines. Your answers stay on this phone.").font(.footnote)
+        ForEach(questions) { q in
+            VStack(alignment: .leading, spacing: 6) {
+                Text(q.text)
+                Picker(q.text, selection: Binding(
+                    get: { answers[q.id] },
+                    set: { v in if let v { answer(q.id, v) } })) {
+                    Text("Yes").tag(Bool?.some(true)); Text("No").tag(Bool?.some(false))
+                }
+                .pickerStyle(.segmented).labelsHidden()
+            }
+        }
+        if result.complete {
+            Text("\(result.yes) of \(result.total) in order").font(.subheadline.bold())
+            ProgressView(value: Double(result.scorePct), total: 100)
+            if result.gaps.isEmpty {
+                Text("All in order. See you next quarter.")
+            } else {
+                Text("To sort out").font(.subheadline.bold())
+                let shown = paid ? result.gaps : Array(result.gaps.prefix(3))
+                ForEach(shown) { q in
+                    HStack {
+                        Text("• \(q.task)")
+                        Spacer()
+                        if let r = SettledEngine.reviewRule(rules, profile, q), let u = URL(string: r.sourceUrl) {
+                            Link("Official source", destination: u).font(.footnote)
+                        }
+                    }
+                }
+                if !paid, result.gaps.count > shown.count {
+                    Button { openPaywall("settled_review") } label: {
+                        Label("\(result.gaps.count - shown.count) more with GoThere Settled", systemImage: "lock.fill")
+                    }
+                } else if paid {
+                    Button(added ? "Added to your tasks" : "Add to my tasks") { addTasks(result.gaps) }.disabled(added)
+                }
+            }
+        }
+    }
+
+    private func answer(_ id: String, _ yes: Bool) {
+        store.setReviewAnswer(period, id: id, yes: yes)
+        let r = SettledEngine.reviewResult(questions, answers: store.reviewAnswers(period))
+        if r.complete, store.markReviewLogged(period) {
+            Analytics.log(.reviewCompleted, properties: ["season": season, "score": r.scorePct, "gaps": r.gaps.count, "locked": !paid])
+        }
+    }
+
+    private func addTasks(_ gaps: [SettledReviewQuestion]) {
+        let today = SDay.today()
+        let quarterEnd = SDay(year: today.year, month: season == "Q1" ? 3 : 12, day: 31)
+        let tasks = gaps.map { q in
+            TaskItem(title: q.task, category: "Phase 5: Residency Follow-up", dueAt: quarterEnd.date, countryId: countryId,
+                     links: SettledEngine.reviewRule(rules, profile, q).map { [AppLink(label: "Source", url: $0.sourceUrl)] } ?? [])
         }
         Task {
             do { try await TaskRepository.shared.insertTasks(tasks); added = true } catch { }

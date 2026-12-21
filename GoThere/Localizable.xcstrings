@@ -10817,6 +10817,66 @@
         }
       }
     },
+    "Quarterly check-up": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión trimestral"
+          }
+        }
+      }
+    },
+    "A few quick questions to catch problems before they become deadlines. Your answers stay on this phone.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unas preguntas rápidas para detectar problemas antes de que se conviertan en plazos. Tus respuestas se quedan en este teléfono."
+          }
+        }
+      }
+    },
+    "%lld of %lld in order": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld en orden"
+          }
+        }
+      }
+    },
+    "All in order. See you next quarter.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todo en orden. Hasta el próximo trimestre."
+          }
+        }
+      }
+    },
+    "To sort out": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por resolver"
+          }
+        }
+      }
+    },
+    "%lld more with GoThere Settled": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld más con GoThere Settled"
+          }
+        }
+      }
+    },
     "Digital certificate": {
       "localizations": {
         "es": {

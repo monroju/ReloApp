@@ -155,6 +155,7 @@ struct SettledRules {
     let rules: [SettledRule]
     let skus: [String: String]
     var funds: [PermitType: SettledFundsRule] = [:]
+    var review: [SettledReviewQuestion] = []
 }
 
 /// Money a permit asks for (rules file `funds` block). Twin of Android FundsRule.
@@ -169,6 +170,24 @@ struct SettledFundsRule: Equatable {
     let sourceUrl: String
     let lastVerified: SDay
     let disputed: Bool
+}
+
+/// One quarterly check-up question (rules `review` block). Twin of Android ReviewQuestion.
+struct SettledReviewQuestion: Equatable, Identifiable {
+    let id: String
+    let ruleIds: [String]
+    let seasons: Set<String>
+    let priority: Int
+    let text: String
+    /// Short action shown for a "no" answer and used as the task title.
+    let task: String
+}
+
+struct SettledReviewResult: Equatable {
+    let yes: Int, answered: Int, total: Int
+    let gaps: [SettledReviewQuestion]
+    var complete: Bool { total > 0 && answered == total }
+    var scorePct: Int { total == 0 ? 0 : yes * 100 / total }
 }
 
 struct SettledFundsNeeded: Equatable { let monthlyEur: Double; let annualEur: Double; let basis: String; let disputed: Bool }
@@ -290,6 +309,42 @@ enum SettledEngine {
         (checklist.filter { ticked.contains(readinessKey(ruleId, $0)) }.count, checklist.count)
     }
 
+    /// "Q1" (January to March) or "Q4" (October to December); nil outside check-up season.
+    static func reviewSeason(_ today: SDay) -> String? {
+        switch today.month {
+        case 1...3: return "Q1"
+        case 10...12: return "Q4"
+        default: return nil
+        }
+    }
+
+    /// Storage key for one check-up, e.g. "2026-Q4".
+    static func reviewPeriod(_ today: SDay) -> String? { reviewSeason(today).map { "\(today.year)-\($0)" } }
+
+    /// Questions for this profile and season, most urgent first.
+    static func reviewQuestions(_ rules: SettledRules, _ p: SettledProfile, season: String) -> [SettledReviewQuestion] {
+        let a = anchors(p)
+        let byId = Dictionary(rules.rules.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return rules.review
+            .filter { q in q.seasons.contains(season) && q.ruleIds.contains { id in byId[id].map { applies($0, p, anchors: a) } ?? false } }
+            .sorted { ($0.priority, $0.id) < ($1.priority, $1.id) }
+    }
+
+    /// First rule behind a question that applies to the profile (its source is the question's source).
+    static func reviewRule(_ rules: SettledRules, _ p: SettledProfile, _ q: SettledReviewQuestion) -> SettledRule? {
+        let a = anchors(p)
+        for id in q.ruleIds {
+            if let r = rules.rules.first(where: { $0.id == id }), applies(r, p, anchors: a) { return r }
+        }
+        return nil
+    }
+
+    static func reviewResult(_ questions: [SettledReviewQuestion], answers: [String: Bool]) -> SettledReviewResult {
+        let answered = questions.filter { answers[$0.id] != nil }
+        return SettledReviewResult(yes: answered.filter { answers[$0.id] == true }.count, answered: answered.count,
+                                   total: questions.count, gaps: questions.filter { answers[$0.id] == false })
+    }
+
     /// Rows that may go to the Localista bridge doc: Digital ID rows stay on the device.
     static func bridgeRows(_ timeline: [SettledDeadline]) -> [SettledDeadline] {
         timeline.filter { $0.rule.category != .DIGITAL_ID }
@@ -343,7 +398,16 @@ enum SettledEngine {
                                            firstFamilyPct: fp, otherFamilyPct: op, basis: basis, sourceUrl: src,
                                            lastVerified: verified, disputed: x["disputed"] as? Bool ?? false)
         }
-        return SettledRules(version: o["version"] as? Int ?? 1, country: country, values: values, tracker: tracker, rules: rules, skus: skus, funds: funds)
+        let review = try (o["review"] as? [[String: Any]] ?? []).map { q -> SettledReviewQuestion in
+            let tr = es ? q["es"] as? [String: Any] : nil
+            guard let id = q["id"] as? String, let ruleIds = q["rule_ids"] as? [String], let seasons = q["seasons"] as? [String],
+                  let priority = q["priority"] as? Int, let text = q["text"] as? String, let task = q["task"] as? String
+            else { throw ParseError.bad("review") }
+            return SettledReviewQuestion(id: id, ruleIds: ruleIds, seasons: Set(seasons), priority: priority,
+                                         text: (tr?["text"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? text,
+                                         task: (tr?["task"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? task)
+        }
+        return SettledRules(version: o["version"] as? Int ?? 1, country: country, values: values, tracker: tracker, rules: rules, skus: skus, funds: funds, review: review)
     }
 
     private static func parseRule(_ r: [String: Any], _ defaultCountry: String, es: Bool = false) throws -> SettledRule {
