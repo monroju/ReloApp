@@ -146,24 +146,38 @@ struct SettledView: View {
     }
 }
 
-/// First live partner for this rule, inside its CTA window. Hidden when none is live in the app feed.
+/// Help (gestor/tax) CTA, then health insurance CTA, for one deadline. Each hides itself when not live.
 struct PartnerCtaButton: View {
     let deadline: SettledDeadline
     let label: LocalizedStringKey
     let placement: String
+
+    var body: some View {
+        PartnerCtaSingle(deadline: deadline, cta: deadline.rule.partnerCta, label: label, placement: placement, kind: "help")
+        PartnerCtaSingle(deadline: deadline, cta: deadline.rule.insuranceCta, label: "Compare health insurance", placement: placement, kind: "insurance")
+    }
+}
+
+/// First live partner for one CTA, inside its window. Hidden when none is live in the app feed.
+private struct PartnerCtaSingle: View {
+    let deadline: SettledDeadline
+    let cta: SettledPartnerCta?
+    let label: LocalizedStringKey
+    let placement: String
+    let kind: String
     @ObservedObject private var partners = PartnerLinks.shared
 
     var body: some View {
-        if let cta = deadline.rule.partnerCta,
-           cta.showFromDaysBefore == 0 || (deadline.daysUntil ?? 0) <= cta.showFromDaysBefore,
-           let hit = cta.partnerIds.lazy.compactMap({ id in partners.url(forPartnerId: id, countryId: countryId).map { (id, $0) } }).first {
+        if let hit = SettledPartnerCta.pick(cta, daysUntil: deadline.daysUntil, urlFor: { partners.url(forPartnerId: $0, countryId: countryId) }) {
+            let props: [String: Any] = ["partner": hit.0, "rule_id": deadline.rule.id, "placement": placement, "kind": kind]
             VStack(alignment: .leading, spacing: 2) {
                 Button(label) {
-                    Analytics.log(.partnerCtaClicked, properties: ["partner": hit.0, "rule_id": deadline.rule.id, "placement": placement, "is_partner": true])
+                    Analytics.log(.partnerCtaClicked, properties: props.merging(["is_partner": true]) { $1 })
                     UIApplication.shared.open(hit.1)
                 }.buttonStyle(.borderedProminent)
                 Text("Partner link: GoThere may earn a commission at no extra cost to you.").font(.caption2).foregroundStyle(.secondary)
             }
+            .onAppear { Analytics.log(.partnerCtaShown, properties: props) }
         }
     }
 }

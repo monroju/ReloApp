@@ -175,9 +175,32 @@ final class SettledEngineTests: XCTestCase {
         let url = repoRoot.appendingPathComponent("GoThere/Localizable.xcstrings")
         let strings = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any])["strings"] as! [String: Any]
         for key in ["Settled in Spain", "Your timeline", "%@ in Spain in %@", "%lld days", "in %lld days", "%lld days ago",
-                    "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode"] {
+                    "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode",
+                    "Compare health insurance"] {
             let loc = (strings[key] as? [String: Any])?["localizations"] as? [String: Any]
             XCTAssertNotNil(loc?["es"], "no Spanish for \(key)")
         }
+    }
+
+    func testInsuranceCtaOnResidencyRenewals() throws {
+        let all = try rules().rules
+        for id in ["es_permit_renewal_nlv", "es_permit_renewal_dnv", "es_renewal_window_opens"] {
+            XCTAssertEqual(all.first { $0.id == id }?.insuranceCta?.partnerIds, ["feather_es", "genki"], id)
+        }
+        XCTAssertNil(all.first { $0.id == "es_modelo_100" }?.insuranceCta)
+        XCTAssertEqual(all.first { $0.id == "es_permit_renewal_nlv" }?.partnerCta?.partnerIds, ["grupo_abrazo"])
+    }
+
+    func testPartnerCtaPickWindowAndLiveFeed() {
+        let cta = SettledPartnerCta(partnerIds: ["grupo_abrazo", "feather_es", "genki"], showFromDaysBefore: 90)
+        let live: [String: URL] = ["feather_es": URL(string: "https://f")!, "genki": URL(string: "https://g")!]
+        XCTAssertEqual(SettledPartnerCta.pick(cta, daysUntil: 60) { live[$0] }?.0, "feather_es")
+        XCTAssertEqual(SettledPartnerCta.pick(cta, daysUntil: 90) { live[$0] }?.0, "feather_es")
+        XCTAssertNil(SettledPartnerCta.pick(cta, daysUntil: 91) { live[$0] })
+        XCTAssertEqual(SettledPartnerCta.pick(cta, daysUntil: nil) { live[$0] }?.0, "feather_es")
+        XCTAssertNil(SettledPartnerCta.pick(cta, daysUntil: 10) { _ in nil })
+        XCTAssertNil(SettledPartnerCta.pick(nil, daysUntil: 10) { live[$0] })
+        let always = SettledPartnerCta(partnerIds: ["genki"], showFromDaysBefore: 0)
+        XCTAssertEqual(SettledPartnerCta.pick(always, daysUntil: 400) { live[$0] }?.1, URL(string: "https://g"))
     }
 }

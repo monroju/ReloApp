@@ -70,7 +70,8 @@ enum AnalyticsEvent: String {
     case settledModeEntered = "settled_mode_entered"         // props `permit_type`, `source`
     case deadlineReminderOpened = "deadline_reminder_opened" // props `rule_id`, `days_before`
     case renewalPackOpened = "renewal_pack_opened"           // props `permit_type`, `locked`
-    case partnerCtaClicked = "partner_cta_clicked"           // props `partner`, `rule_id`, `placement`, `is_partner`
+    case partnerCtaClicked = "partner_cta_clicked"           // props `partner`, `rule_id`, `placement`, `is_partner`, `kind`
+    case partnerCtaShown = "partner_cta_shown"               // props `partner`, `rule_id`, `placement`, `kind`
     case daysTrackerTripAdded = "days_tracker_trip_added"    // prop `open_trip`
     case localistaCardClicked = "localista_card_clicked"     // prop `placement`
 }

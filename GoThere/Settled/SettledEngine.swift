@@ -92,7 +92,18 @@ struct SettledAppliesTo: Equatable {
     var requiresAnchors: Set<String> = []
 }
 
-struct SettledPartnerCta: Equatable { let partnerIds: [String]; let showFromDaysBefore: Int }
+struct SettledPartnerCta: Equatable {
+    let partnerIds: [String]
+    let showFromDaysBefore: Int
+
+    /// Partner to show: nil outside the window or when no listed partner is live ([urlFor] returns nil).
+    static func pick(_ cta: SettledPartnerCta?, daysUntil: Int?, urlFor: (String) -> URL?) -> (String, URL)? {
+        guard let cta else { return nil }
+        let inWindow = daysUntil == nil || cta.showFromDaysBefore == 0 || daysUntil! <= cta.showFromDaysBefore
+        guard inWindow else { return nil }
+        return cta.partnerIds.lazy.compactMap { id in urlFor(id).map { (id, $0) } }.first
+    }
+}
 
 struct SettledRule: Identifiable, Equatable {
     let id: String
@@ -112,6 +123,8 @@ struct SettledRule: Identifiable, Equatable {
     let disputed: Bool
     let variesByRegion: Bool
     let partnerCta: SettledPartnerCta?
+    /// Health insurance partners, shown next to residency renewals.
+    var insuranceCta: SettledPartnerCta? = nil
     let action: String?
 }
 
@@ -295,10 +308,11 @@ enum SettledEngine {
               let explanation = (t?["explanation"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) ?? r["explanation"] as? String,
               let source = r["source_url"] as? String,
               let verified = (r["last_verified"] as? String).flatMap(SDay.init(iso:)) else { throw ParseError.bad("\(id) fields") }
-        let cta = (r["partner_cta"] as? [String: Any]).flatMap { c -> SettledPartnerCta? in
+        func ctaOf(_ key: String) -> SettledPartnerCta? { (r[key] as? [String: Any]).flatMap { c -> SettledPartnerCta? in
             guard let ids = c["partner_ids"] as? [String], let from = c["show_from_days_before"] as? Int else { return nil }
             return SettledPartnerCta(partnerIds: ids, showFromDaysBefore: from)
-        }
+        } }
+        let cta = ctaOf("partner_cta")
         let secondary = (r["secondary_url"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let action = (r["action"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         return SettledRule(
@@ -307,7 +321,7 @@ enum SettledEngine {
             tier: tier, title: title, explanation: explanation, checklist: t?["checklist"] as? [String] ?? r["checklist"] as? [String] ?? [],
             sourceUrl: source, secondaryUrl: secondary, lastVerified: verified,
             disputed: r["disputed"] as? Bool ?? false, variesByRegion: r["varies_by_region"] as? Bool ?? false,
-            partnerCta: cta, action: action)
+            partnerCta: cta, action: action, insuranceCta: ctaOf("insurance_cta"))
     }
 }
 

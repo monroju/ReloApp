@@ -64,7 +64,8 @@
       "last_verified": "2026-12-04",
       "disputed": true,
       "varies_by_region": false,
-      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 }
+      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 },
+      "insurance_cta": { "partner_ids": ["feather_es", "genki"], "show_from_days_before": 90 }
     },
     {
       "id": "es_permit_renewal_dnv",
@@ -101,7 +102,8 @@
       "last_verified": "2026-12-04",
       "disputed": true,
       "varies_by_region": false,
-      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 }
+      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 },
+      "insurance_cta": { "partner_ids": ["feather_es", "genki"], "show_from_days_before": 90 }
     },
     {
       "id": "es_permit_renewal_student",
@@ -187,7 +189,8 @@
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
       "last_verified": "2026-12-04",
       "disputed": false,
-      "varies_by_region": false
+      "varies_by_region": false,
+      "insurance_cta": { "partner_ids": ["feather_es", "genki"], "show_from_days_before": 30 }
     },
     {
       "id": "es_padron_renewal",
