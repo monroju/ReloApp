@@ -321,7 +321,7 @@ enum SettledEngine {
             tier: tier, title: title, explanation: explanation, checklist: t?["checklist"] as? [String] ?? r["checklist"] as? [String] ?? [],
             sourceUrl: source, secondaryUrl: secondary, lastVerified: verified,
             disputed: r["disputed"] as? Bool ?? false, variesByRegion: r["varies_by_region"] as? Bool ?? false,
-            partnerCta: cta, action: action, insuranceCta: ctaOf("insurance_cta"))
+            partnerCta: cta, insuranceCta: ctaOf("insurance_cta"), action: action)
     }
 }
 
