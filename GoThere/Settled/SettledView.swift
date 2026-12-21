@@ -64,7 +64,11 @@ struct SettledView: View {
                     }
                 }
                 Section("Your timeline") {
-                    ForEach(main) { d in deadlineRow(d).id(d.rule.id) }
+                    ForEach(main) { d in
+                        Group {
+                            if d.rule.category == .LETTER { letterRow(d) } else { deadlineRow(d) }
+                        }.id(d.rule.id)
+                    }
                     if p.permitExpiry == nil {
                         Text("Add your TIE / permit expiry date to see more deadlines.").font(.footnote)
                     } else if p.padron == nil {
@@ -100,6 +104,27 @@ struct SettledView: View {
         else if days > 0 { when = String(localized: "in \(days) days") }
         else { when = String(localized: "\(-days) days ago") }
         return "\(formatted(date)) · \(when)"
+    }
+
+    /// A deadline added from a scanned letter: the letter's own words, no official source link.
+    private func letterRow(_ d: SettledDeadline) -> some View {
+        let sender = store.letters.first { "letter_\($0.id)" == d.rule.id }?.sender
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(d.rule.title).font(.subheadline.weight(.semibold))
+            Text(whenText(d)).font(.footnote).foregroundStyle(d.isPast ? .red : .secondary)
+            Text("From a letter you scanned").font(.caption).foregroundStyle(.tint)
+            if let sender { Text("From: \(sender)").font(.footnote) }
+            Text("What the letter says").font(.caption)
+            Text("“\(d.explanation)”").font(.footnote).italic()
+            Text("Added from your scan. Check the letter itself before you act: GoThere does not verify it. Kept on this phone only.")
+                .font(.caption2).foregroundStyle(.secondary)
+            Button("Remove", role: .destructive) {
+                store.removeLetter(String(d.rule.id.dropFirst("letter_".count)))
+                Analytics.log(.letterDeadlineRemoved)
+            }
+            .buttonStyle(.borderless)
+        }
+        .padding(.vertical, 4)
     }
 
     @ViewBuilder

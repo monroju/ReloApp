@@ -10877,6 +10877,66 @@
         }
       }
     },
+    "Add to my Settled timeline": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir a mi calendario de Settled"
+          }
+        }
+      }
+    },
+    "Added to your Settled timeline": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido a tu calendario de Settled"
+          }
+        }
+      }
+    },
+    "From a letter you scanned": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De una carta que escaneaste"
+          }
+        }
+      }
+    },
+    "From: %@": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De: %@"
+          }
+        }
+      }
+    },
+    "What the letter says": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lo que dice la carta"
+          }
+        }
+      }
+    },
+    "Added from your scan. Check the letter itself before you act: GoThere does not verify it. Kept on this phone only.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadido desde tu escaneo. Revisa la propia carta antes de actuar: GoThere no la verifica. Solo se guarda en este teléfono."
+          }
+        }
+      }
+    },
     "Digital certificate": {
       "localizations": {
         "es": {

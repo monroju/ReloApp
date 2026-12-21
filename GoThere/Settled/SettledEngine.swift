@@ -59,7 +59,7 @@ enum Nationality: String, Codable, CaseIterable { case US, UK, OTHER }
 enum LicenceCountry: String, Codable, CaseIterable { case US, UK, EU, OTHER, NONE }
 enum AgeBracket: String, Codable, CaseIterable { case UNDER_65, AGE_65_PLUS }
 enum SettledTier: String, Codable { case FREE, PAID }
-enum SettledCategory: String, Codable { case RESIDENCY, PADRON, DRIVING, HEALTHCARE, CITIZENSHIP, TAX_ES, TAX_US, DIGITAL_ID }
+enum SettledCategory: String, Codable { case RESIDENCY, PADRON, DRIVING, HEALTHCARE, CITIZENSHIP, TAX_ES, TAX_US, DIGITAL_ID, LETTER }
 /// FNMT certificate key type. FNMT limits RSA certificates to the date in the rule (not_after).
 enum FnmtKind: String, Codable, CaseIterable { case RSA, ECC, UNKNOWN }
 
@@ -258,9 +258,48 @@ enum SettledEngine {
         }
     }
 
-    static func timeline(_ p: SettledProfile, rules: SettledRules, today: SDay) -> [SettledDeadline] {
+    /// Reminder offsets for letter deadlines: letters usually give short windows.
+    static let letterReminders = [14, 7, 1]
+
+    /// Stable id for a letter deadline (same date + quote = same id). Same value as Android.
+    static func letterId(_ date: SDay, _ quote: String) -> String {
+        String(UInt32(bitPattern: stableHash("\(date)|\(quote.trimmingCharacters(in: .whitespacesAndNewlines))")), radix: 16)
+    }
+
+    /// A letter deadline from one scanned deadline, or nil when it can't go on the timeline:
+    /// no real ISO date, a date already past, or no verbatim quote to show.
+    static func letterFrom(dateIso: String?, action: String, quote: String, sender: String?, today: SDay) -> SettledLetter? {
+        guard let iso = dateIso?.trimmingCharacters(in: .whitespacesAndNewlines),
+              iso.range(of: #"^\d{4}-\d{2}-\d{2}$"#, options: .regularExpression) != nil,
+              let date = SDay(iso: iso), date.description == iso, date >= today else { return nil }
+        let q = quote.trimmingCharacters(in: .whitespacesAndNewlines)
+        if q.isEmpty { return nil }
+        var title = action.trimmingCharacters(in: .whitespacesAndNewlines)
+        if title.isEmpty { title = q }
+        if title.count > 120 {
+            title = String(title.prefix(119)).trimmingCharacters(in: .whitespaces) + "…"
+        }
+        let s = sender?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return SettledLetter(id: letterId(date, q), date: date, title: title, quote: q,
+                             sender: (s?.isEmpty ?? true) ? nil : s, addedOn: today)
+    }
+
+    /// Timeline rows for letters the user added from the document scanner.
+    static func letterRows(_ letters: [SettledLetter], today: SDay) -> [SettledDeadline] {
+        letters.map { l in
+            let rule = SettledRule(
+                id: "letter_\(l.id)", country: "ES", category: .LETTER, topics: [], appliesTo: SettledAppliesTo(),
+                trigger: .info, remindersDaysBefore: letterReminders, tier: .FREE, title: l.title, explanation: l.quote,
+                checklist: [], sourceUrl: "", secondaryUrl: nil, lastVerified: l.addedOn, disputed: false,
+                variesByRegion: false, partnerCta: nil, action: nil)
+            return SettledDeadline(rule: rule, date: l.date, daysUntil: today.days(until: l.date),
+                                   reminderDates: letterReminders.sorted(by: >).map { l.date.plusDays(-$0) }, explanation: l.quote)
+        }
+    }
+
+    static func timeline(_ p: SettledProfile, rules: SettledRules, today: SDay, letters: [SettledLetter] = []) -> [SettledDeadline] {
         let a = anchors(p)
-        return rules.rules
+        return (rules.rules
             .filter { applies($0, p, anchors: a) }
             .compactMap { rule -> SettledDeadline? in
                 let d = date(for: rule.trigger, anchors: a, today: today)
@@ -270,7 +309,7 @@ enum SettledEngine {
                     daysUntil: d.map { today.days(until: $0) },
                     reminderDates: d.map { day in rule.remindersDaysBefore.sorted(by: >).map { day.plusDays(-$0) } } ?? [],
                     explanation: fill(rule.explanation, rules.values))
-            }
+            } + letterRows(letters, today: today))
             .sorted { x, y in
                 switch (x.date, y.date) {
                 case (nil, nil): return x.rule.id < y.rule.id
@@ -347,7 +386,7 @@ enum SettledEngine {
 
     /// Rows that may go to the Localista bridge doc: Digital ID rows stay on the device.
     static func bridgeRows(_ timeline: [SettledDeadline]) -> [SettledDeadline] {
-        timeline.filter { $0.rule.category != .DIGITAL_ID }
+        timeline.filter { $0.rule.category != .DIGITAL_ID && $0.rule.category != .LETTER }
     }
 
     static func nextDeadlines(_ timeline: [SettledDeadline], n: Int = 3) -> [SettledDeadline] {
@@ -566,4 +605,15 @@ enum SettledReminderPlan {
             }
         }
     }
+}
+
+/// A deadline the user added from a scanned letter. Device only: never synced, never in the
+/// Localista doc. `quote` is the verbatim sentence from the letter. Twin of Android LetterDeadline.
+struct SettledLetter: Codable, Equatable, Identifiable {
+    let id: String
+    let date: SDay
+    let title: String
+    let quote: String
+    let sender: String?
+    let addedOn: SDay
 }

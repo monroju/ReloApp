@@ -36,6 +36,8 @@ final class SettledStore: ObservableObject {
     @Published private(set) var backupOn: Bool
     /// Renewal checklist items the user has ready (device only). Keys from SettledEngine.readinessKey.
     @Published private(set) var readyKeys: Set<String> = []
+    /// Deadlines added from scanned letters (device only, never synced).
+    @Published private(set) var letters: [SettledLetter] = []
 
     let rules: SettledRules?
 
@@ -43,6 +45,7 @@ final class SettledStore: ObservableObject {
     private let tripsKey = "settled.trips.v1"
     private let backupKey = "settled.trips.backup"
     private let readyKey = "settled.renewal.ready.v1"
+    private let lettersKey = "settled.letters.v1"
 
     private init() {
         rules = Bundle.main.url(forResource: "es_rules", withExtension: "json")
@@ -54,11 +57,12 @@ final class SettledStore: ObservableObject {
             .sorted { $0.left > $1.left }
         backupOn = d.bool(forKey: backupKey)
         readyKeys = Set(d.stringArray(forKey: readyKey) ?? [])
+        letters = d.data(forKey: lettersKey).flatMap { try? JSONDecoder().decode([SettledLetter].self, from: $0) } ?? []
     }
 
     func timeline(today: SDay = .today()) -> [SettledDeadline] {
         guard let profile, let rules else { return [] }
-        return SettledEngine.timeline(profile, rules: rules, today: today)
+        return SettledEngine.timeline(profile, rules: rules, today: today, letters: letters)
     }
 
     // MARK: Profile
@@ -75,6 +79,21 @@ final class SettledStore: ObservableObject {
     func setReady(_ key: String, _ ready: Bool) {
         if ready { readyKeys.insert(key) } else { readyKeys.remove(key) }
         UserDefaults.standard.set(Array(readyKeys), forKey: readyKey)
+    }
+
+    // MARK: Letter deadlines (device only)
+
+    /// Adds (or replaces, same id) a letter deadline and reschedules reminders.
+    func addLetter(_ l: SettledLetter) {
+        letters = letters.filter { $0.id != l.id } + [l]
+        UserDefaults.standard.set(try? JSONEncoder().encode(letters), forKey: lettersKey)
+        rescheduleReminders()
+    }
+
+    func removeLetter(_ id: String) {
+        letters = letters.filter { $0.id != id }
+        UserDefaults.standard.set(try? JSONEncoder().encode(letters), forKey: lettersKey)
+        rescheduleReminders()
     }
 
     // MARK: Quarterly check-up (device only), one dictionary per period such as "2026-Q4"
@@ -107,6 +126,7 @@ final class SettledStore: ObservableObject {
         backupOn = false
         let d = UserDefaults.standard
         d.removeObject(forKey: profileKey); d.removeObject(forKey: tripsKey); d.removeObject(forKey: backupKey); d.removeObject(forKey: readyKey)
+        d.removeObject(forKey: lettersKey); letters = []
         readyKeys = []
         for key in d.dictionaryRepresentation().keys where key.hasPrefix(Self.reviewPrefix) || key.hasPrefix(Self.reviewLoggedPrefix) {
             d.removeObject(forKey: key)

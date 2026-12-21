@@ -176,7 +176,7 @@ final class SettledEngineTests: XCTestCase {
         let strings = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any])["strings"] as! [String: Any]
         for key in ["Settled in Spain", "Your timeline", "%@ in Spain in %@", "%lld days", "in %lld days", "%lld days ago",
                     "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode",
-                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure", "Money you need to show", "%lld of %lld ready", "Family members moving with you", "4 or more", "Quarterly check-up", "%lld of %lld in order", "To sort out"] {
+                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure", "Money you need to show", "%lld of %lld ready", "Family members moving with you", "4 or more", "Quarterly check-up", "%lld of %lld in order", "To sort out", "Add to my Settled timeline", "From a letter you scanned", "What the letter says"] {
             let loc = (strings[key] as? [String: Any])?["localizations"] as? [String: Any]
             XCTAssertNotNil(loc?["es"], "no Spanish for \(key)")
         }
@@ -296,6 +296,70 @@ final class SettledEngineTests: XCTestCase {
     private let reviewBase = SettledProfile(permitType: .NLV, permitIssue: SDay(year: 2025, month: 1, day: 20),
                                             permitExpiry: SDay(year: 2026, month: 1, day: 20), arrival: SDay(year: 2025, month: 1, day: 10),
                                             padron: SDay(year: 2025, month: 2, day: 1), nationality: .US, licenceCountry: .US, usTaxpayer: true)
+
+    // MARK: Letter deadlines (twin of Android SettledPlumbingTest letter tests)
+
+    private let scanToday = SDay(year: 2026, month: 12, day: 21)
+    private let letterQuote = "Dispone de un plazo de diez días hábiles para aportar la documentación."
+
+    func testLetterIdMatchesAndroid() {
+        let d = SDay(year: 2027, month: 1, day: 15)
+        // Same value as Kotlin Integer.toHexString("2027-01-15|<quote>".hashCode()).
+        XCTAssertEqual(SettledEngine.letterId(d, letterQuote), "d8aa8fe9")
+        XCTAssertEqual(SettledEngine.letterId(d, "  \(letterQuote) "), "d8aa8fe9")
+        XCTAssertNotEqual(SettledEngine.letterId(d.plusDays(1), letterQuote), "d8aa8fe9")
+        XCTAssertEqual(SettledDeepLinkParser.rule(from: URL(string: "gothere://settled/rule/letter_d8aa8fe9")!), "letter_d8aa8fe9")
+    }
+
+    func testLetterFromFiltersBadDates() throws {
+        XCTAssertNil(SettledEngine.letterFrom(dateIso: nil, action: "a", quote: letterQuote, sender: nil, today: scanToday))
+        XCTAssertNil(SettledEngine.letterFrom(dateIso: "", action: "a", quote: letterQuote, sender: nil, today: scanToday))
+        XCTAssertNil(SettledEngine.letterFrom(dateIso: "10 días hábiles", action: "a", quote: letterQuote, sender: nil, today: scanToday))
+        XCTAssertNil(SettledEngine.letterFrom(dateIso: "2027-02-30", action: "a", quote: letterQuote, sender: nil, today: scanToday))
+        XCTAssertNil(SettledEngine.letterFrom(dateIso: "2026-12-20", action: "a", quote: letterQuote, sender: nil, today: scanToday))
+        XCTAssertNil(SettledEngine.letterFrom(dateIso: "2027-01-15", action: "a", quote: "  ", sender: nil, today: scanToday))
+        let l = try XCTUnwrapShim(SettledEngine.letterFrom(dateIso: " 2027-01-15 ", action: "Send the missing documents",
+                                                           quote: letterQuote, sender: " Oficina de Extranjería ", today: scanToday))
+        XCTAssertEqual(l.date, SDay(year: 2027, month: 1, day: 15))
+        XCTAssertEqual(l.title, "Send the missing documents")
+        XCTAssertEqual(l.sender, "Oficina de Extranjería")
+        XCTAssertEqual(l.addedOn, scanToday)
+        let noAction = try XCTUnwrapShim(SettledEngine.letterFrom(dateIso: "2027-01-15", action: "", quote: letterQuote, sender: "", today: scanToday))
+        XCTAssertEqual(noAction.title, letterQuote)
+        XCTAssertNil(noAction.sender)
+        let long = try XCTUnwrapShim(SettledEngine.letterFrom(dateIso: "2027-01-15", action: String(repeating: "x", count: 300),
+                                                              quote: letterQuote, sender: nil, today: scanToday))
+        XCTAssertEqual(long.title.count, 120)
+    }
+
+    func testLettersMergeIntoTimeline() throws {
+        let l = try XCTUnwrapShim(SettledEngine.letterFrom(dateIso: "2026-12-28", action: "Pay the fine", quote: letterQuote, sender: "DGT", today: scanToday))
+        let tl = SettledEngine.timeline(reviewBase, rules: try rules(), today: scanToday, letters: [l])
+        let rows = tl.filter { $0.rule.category == .LETTER }
+        XCTAssertEqual(rows.count, 1)
+        let row = try XCTUnwrapShim(rows.first)
+        XCTAssertEqual(row.rule.id, "letter_\(l.id)")
+        XCTAssertEqual(row.rule.tier, .FREE)
+        XCTAssertEqual(row.daysUntil, 7)
+        XCTAssertEqual(row.explanation, letterQuote)
+        XCTAssertEqual(row.reminderDates, [SDay(year: 2026, month: 12, day: 14), SDay(year: 2026, month: 12, day: 21), SDay(year: 2026, month: 12, day: 27)])
+        let dated = tl.compactMap(\.date)
+        XCTAssertEqual(dated, dated.sorted())
+        XCTAssertEqual(tl.count, SettledEngine.timeline(reviewBase, rules: try rules(), today: scanToday).count + 1)
+        XCTAssertEqual(SettledReminderPlan.plan(tl, today: scanToday).filter { $0.ruleId == row.rule.id }.map(\.daysBefore), [7, 1])
+    }
+
+    func testLettersNeverBridge() throws {
+        let l = try XCTUnwrapShim(SettledEngine.letterFrom(dateIso: "2026-12-28", action: "Pay the fine", quote: letterQuote, sender: "DGT", today: scanToday))
+        let tl = SettledEngine.timeline(reviewBase, rules: try rules(), today: scanToday, letters: [l])
+        XCTAssertTrue(SettledEngine.bridgeRows(tl).allSatisfy { $0.rule.category != .LETTER })
+    }
+
+    func testLettersRoundTrip() throws {
+        let a = try XCTUnwrapShim(SettledEngine.letterFrom(dateIso: "2027-01-15", action: "Send the documents", quote: letterQuote, sender: "Extranjería", today: scanToday))
+        let b = try XCTUnwrapShim(SettledEngine.letterFrom(dateIso: "2027-03-01", action: "Pay", quote: "Fecha límite: 1 de marzo", sender: nil, today: scanToday))
+        XCTAssertEqual([a, b], try JSONDecoder().decode([SettledLetter].self, from: JSONEncoder().encode([a, b])))
+    }
 
     func testReviewSeasonEdges() {
         XCTAssertEqual(SettledEngine.reviewSeason(SDay(year: 2027, month: 1, day: 1)), "Q1")

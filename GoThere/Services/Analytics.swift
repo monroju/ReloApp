@@ -72,6 +72,8 @@ enum AnalyticsEvent: String {
     case renewalPackOpened = "renewal_pack_opened"           // props `permit_type`, `locked`
     case renewalItemReady = "renewal_item_ready"             // props `permit_type`, `ready`, `total`
     case reviewCompleted = "review_completed"                 // props `season`, `score`, `gaps`, `locked`
+    case letterDeadlineAdded = "letter_deadline_added"       // props `category`, `days_until`
+    case letterDeadlineRemoved = "letter_deadline_removed"
     case partnerCtaClicked = "partner_cta_clicked"           // props `partner`, `rule_id`, `placement`, `is_partner`, `kind`
     case partnerCtaShown = "partner_cta_shown"               // props `partner`, `rule_id`, `placement`, `kind`
     case daysTrackerTripAdded = "days_tracker_trip_added"    // prop `open_trip`
