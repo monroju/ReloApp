@@ -176,7 +176,7 @@ final class SettledEngineTests: XCTestCase {
         let strings = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any])["strings"] as! [String: Any]
         for key in ["Settled in Spain", "Your timeline", "%@ in Spain in %@", "%lld days", "in %lld days", "%lld days ago",
                     "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode",
-                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure"] {
+                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure", "Money you need to show", "%lld of %lld ready", "Family members moving with you", "4 or more"] {
             let loc = (strings[key] as? [String: Any])?["localizations"] as? [String: Any]
             XCTAssertNotNil(loc?["es"], "no Spanish for \(key)")
         }
@@ -242,5 +242,52 @@ final class SettledEngineTests: XCTestCase {
         var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(fnmtBase)) as! [String: Any]
         old.removeValue(forKey: "fnmtExpiry"); old.removeValue(forKey: "fnmtKind")
         XCTAssertEqual(fnmtBase, try JSONDecoder().decode(SettledProfile.self, from: JSONSerialization.data(withJSONObject: old)))
+    }
+
+    // MARK: Renewal funds + readiness (twin of Android SettledPlumbingTest)
+
+    func testFundsNlvHousehold() throws {
+        let f = try XCTUnwrapShim(try rules().funds[.NLV])
+        XCTAssertEqual(f.basis, "monthly")
+        for (n, monthly) in [(0, 2400.0), (1, 3000.0), (2, 3600.0), (3, 4200.0)] {
+            let need = SettledEngine.fundsNeeded(f, familyMembers: n)
+            XCTAssertEqual(need.monthlyEur, monthly, "\(n)")
+            XCTAssertEqual(need.annualEur, monthly * 12, "\(n)")
+        }
+        XCTAssertEqual(SettledEngine.fundsNeeded(f, familyMembers: -1).monthlyEur, 2400.0)
+    }
+
+    func testFundsDnvHousehold() throws {
+        let f = try XCTUnwrapShim(try rules().funds[.DNV])
+        XCTAssertTrue(f.disputed)
+        for (n, annual) in [(0, 34188.0), (1, 47008.5), (2, 51282.0), (3, 55555.5)] {
+            XCTAssertEqual(SettledEngine.fundsNeeded(f, familyMembers: n).annualEur, annual, "\(n)")
+        }
+        XCTAssertEqual(SettledEngine.fundsNeeded(f, familyMembers: 0).monthlyEur, 2849.0)
+        XCTAssertEqual(Set(try rules().funds.keys), [.NLV, .DNV])
+    }
+
+    func testReadinessCountsAndKeys() {
+        // Same value as Kotlin "Passport".hashCode(), so keys match Android.
+        XCTAssertEqual(SettledEngine.stableHash("Passport"), 1281421362)
+        XCTAssertEqual(SettledEngine.readinessKey("r", " Passport "), "r|1281421362")
+        let list = ["Passport", "Proof of funds", "Health insurance"]
+        let ticked: Set<String> = [SettledEngine.readinessKey("r", "Passport"), SettledEngine.readinessKey("r", "Health insurance"),
+                                   SettledEngine.readinessKey("other", "Proof of funds")]
+        let r = SettledEngine.readiness("r", list, ticked: ticked)
+        XCTAssertEqual(r.ready, 2); XCTAssertEqual(r.total, 3)
+        XCTAssertEqual(SettledEngine.readiness("r", ["Passport (new)"], ticked: ticked).ready, 0)
+    }
+
+    func testFamilyMembersOptional() throws {
+        var p = fnmtBase; p.familyMembers = 2
+        XCTAssertEqual(p, try JSONDecoder().decode(SettledProfile.self, from: JSONEncoder().encode(p)))
+        XCTAssertNil(fnmtBase.familyMembers)
+    }
+
+    /// XCTUnwrap without depending on it (the Mac mini shim has no XCTest).
+    private func XCTUnwrapShim<T>(_ v: T?, file: StaticString = #filePath, line: UInt = #line) throws -> T {
+        guard let v else { XCTFail("nil", file: file, line: line); throw NSError(domain: "unwrap", code: 1) }
+        return v
     }
 }

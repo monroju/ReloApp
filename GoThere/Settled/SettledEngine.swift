@@ -79,6 +79,8 @@ struct SettledProfile: Codable, Equatable {
     /// FNMT digital certificate. Optional so older saved profiles decode. Device only, never in the bridge doc.
     var fnmtExpiry: SDay? = nil
     var fnmtKind: FnmtKind? = nil
+    /// Family members moving with the applicant (funds check). Optional so older profiles decode. Device only.
+    var familyMembers: Int? = nil
 }
 
 enum SettledTrigger: Equatable {
@@ -152,7 +154,24 @@ struct SettledRules {
     let tracker: SettledTrackerConfig
     let rules: [SettledRule]
     let skus: [String: String]
+    var funds: [PermitType: SettledFundsRule] = [:]
 }
+
+/// Money a permit asks for (rules file `funds` block). Twin of Android FundsRule.
+struct SettledFundsRule: Equatable {
+    let index: String
+    let indexMonthlyEur: Double
+    let indexAnnualEur: Double
+    let applicantPct: Int
+    let firstFamilyPct: Int
+    let otherFamilyPct: Int
+    let basis: String
+    let sourceUrl: String
+    let lastVerified: SDay
+    let disputed: Bool
+}
+
+struct SettledFundsNeeded: Equatable { let monthlyEur: Double; let annualEur: Double; let basis: String; let disputed: Bool }
 
 struct SettledDeadline: Identifiable {
     let rule: SettledRule
@@ -243,6 +262,34 @@ enum SettledEngine {
             }
     }
 
+    /// Funds a permit asks for, for the applicant plus `familyMembers` people.
+    static func fundsNeeded(_ f: SettledFundsRule, familyMembers: Int) -> SettledFundsNeeded {
+        let n = max(familyMembers, 0)
+        let pct = Double(f.applicantPct + (n >= 1 ? f.firstFamilyPct : 0) + max(n - 1, 0) * f.otherFamilyPct)
+        if f.basis == "annual" {
+            let annual = f.indexAnnualEur * pct / 100
+            return SettledFundsNeeded(monthlyEur: annual / 12, annualEur: annual, basis: f.basis, disputed: f.disputed)
+        }
+        let monthly = f.indexMonthlyEur * pct / 100
+        return SettledFundsNeeded(monthlyEur: monthly, annualEur: monthly * 12, basis: f.basis, disputed: f.disputed)
+    }
+
+    /// Java/Kotlin String.hashCode over UTF-16 units. Stable across launches, unlike Swift hashValue.
+    static func stableHash(_ s: String) -> Int32 {
+        var h: Int32 = 0
+        for u in s.utf16 { h = h &* 31 &+ Int32(u) }
+        return h
+    }
+
+    /// Stable key for one checklist item: a reworded item starts unticked again. Same value as Android.
+    static func readinessKey(_ ruleId: String, _ item: String) -> String {
+        "\(ruleId)|\(stableHash(item.trimmingCharacters(in: .whitespacesAndNewlines)))"
+    }
+
+    static func readiness(_ ruleId: String, _ checklist: [String], ticked: Set<String>) -> (ready: Int, total: Int) {
+        (checklist.filter { ticked.contains(readinessKey(ruleId, $0)) }.count, checklist.count)
+    }
+
     /// Rows that may go to the Localista bridge doc: Digital ID rows stay on the device.
     static func bridgeRows(_ timeline: [SettledDeadline]) -> [SettledDeadline] {
         timeline.filter { $0.rule.category != .DIGITAL_ID }
@@ -283,7 +330,20 @@ enum SettledEngine {
             generalAbsenceLimitDays: try int("general_absence_limit_days"), warnTotalAbsenceDays: try int("warn_total_absence_days"))
         let skus = o["skus"] as? [String: String] ?? [:]
         let rules = try (o["rules"] as? [[String: Any]] ?? []).map { try parseRule($0, country, es: es) }
-        return SettledRules(version: o["version"] as? Int ?? 1, country: country, values: values, tracker: tracker, rules: rules, skus: skus)
+        var funds: [PermitType: SettledFundsRule] = [:]
+        for (k, v) in o["funds"] as? [String: Any] ?? [:] where !k.hasPrefix("_") {
+            guard let type = PermitType(rawValue: k), let x = v as? [String: Any],
+                  let index = x["index"] as? String,
+                  let monthly = (x["index_monthly_eur"] as? NSNumber)?.doubleValue,
+                  let annual = (x["index_annual_eur"] as? NSNumber)?.doubleValue,
+                  let ap = x["applicant_pct"] as? Int, let fp = x["first_family_pct"] as? Int, let op = x["other_family_pct"] as? Int,
+                  let basis = x["basis"] as? String, let src = x["source_url"] as? String,
+                  let verified = (x["last_verified"] as? String).flatMap(SDay.init(iso:)) else { throw ParseError.bad("funds \(k)") }
+            funds[type] = SettledFundsRule(index: index, indexMonthlyEur: monthly, indexAnnualEur: annual, applicantPct: ap,
+                                           firstFamilyPct: fp, otherFamilyPct: op, basis: basis, sourceUrl: src,
+                                           lastVerified: verified, disputed: x["disputed"] as? Bool ?? false)
+        }
+        return SettledRules(version: o["version"] as? Int ?? 1, country: country, values: values, tracker: tracker, rules: rules, skus: skus, funds: funds)
     }
 
     private static func parseRule(_ r: [String: Any], _ defaultCountry: String, es: Bool = false) throws -> SettledRule {

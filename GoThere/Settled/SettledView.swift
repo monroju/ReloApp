@@ -188,15 +188,32 @@ struct RenewalPackView: View {
     let paid: Bool
     let openPaywall: (String) -> Void
     @State private var added = false
+    @ObservedObject private var store = SettledStore.shared
 
     private var renewal: SettledDeadline? { timeline.first { $0.rule.id.hasPrefix("es_permit_renewal_") } }
 
     var body: some View {
         Group {
             if let renewal {
+                FundsLineView(profile: profile, funds: store.rules?.funds[profile.permitType])
                 if paid {
                     Text("What you need for your renewal. Add it to your task list to tick things off.").font(.footnote)
-                    ForEach(renewal.rule.checklist, id: \.self) { Text("• \($0)") }
+                    let r = SettledEngine.readiness(renewal.rule.id, renewal.rule.checklist, ticked: store.readyKeys)
+                    Text("\(r.ready) of \(r.total) ready").font(.subheadline.bold())
+                    ProgressView(value: r.total == 0 ? 0 : Double(r.ready), total: Double(max(r.total, 1)))
+                    ForEach(renewal.rule.checklist, id: \.self) { item in
+                        let key = SettledEngine.readinessKey(renewal.rule.id, item)
+                        let on = store.readyKeys.contains(key)
+                        Button {
+                            store.setReady(key, !on)
+                            if !on {
+                                let n = SettledEngine.readiness(renewal.rule.id, renewal.rule.checklist, ticked: store.readyKeys)
+                                Analytics.log(.renewalItemReady, properties: ["permit_type": profile.permitType.rawValue, "ready": n.ready, "total": n.total])
+                            }
+                        } label: {
+                            Label(item, systemImage: on ? "checkmark.square.fill" : "square")
+                        }.buttonStyle(.plain)
+                    }
                     Button(added ? "Added to your tasks" : "Add to my tasks") { addTasks(renewal) }.disabled(added)
                     PartnerCtaButton(deadline: renewal, label: "Get help with your renewal", placement: "renewal_pack")
                 } else {
@@ -220,6 +237,37 @@ struct RenewalPackView: View {
         }
         Task {
             do { try await TaskRepository.shared.insertTasks(tasks); added = true } catch { }
+        }
+    }
+}
+
+/// Money the NLV / DNV renewal asks for, for this household. Free. Hidden for other permits.
+struct FundsLineView: View {
+    let profile: SettledProfile
+    let funds: SettledFundsRule?
+
+    private func eur(_ v: Double, _ decimals: Int) -> String {
+        v.formatted(.currency(code: "EUR").precision(.fractionLength(decimals)))
+    }
+
+    var body: some View {
+        if let f = funds {
+            let family = profile.familyMembers ?? 0
+            let need = SettledEngine.fundsNeeded(f, familyMembers: family)
+            let d = (need.annualEur.truncatingRemainder(dividingBy: 1) == 0 && need.monthlyEur.truncatingRemainder(dividingBy: 1) == 0) ? 0 : 2
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Money you need to show").font(.subheadline.bold())
+                if need.basis == "annual" {
+                    Text("At least \(eur(need.annualEur, d)) a year for you and \(family) family members.")
+                } else {
+                    Text("At least \(eur(need.monthlyEur, d)) a month (\(eur(need.annualEur, d)) a year) for you and \(family) family members.")
+                }
+                if need.disputed {
+                    Text("The rule is a percentage of the minimum wage. Offices differ on whether they check it per month or per year, so ask yours before you apply.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                if let url = URL(string: f.sourceUrl) { Link("Official source", destination: url).font(.footnote) }
+            }
         }
     }
 }
@@ -347,6 +395,7 @@ struct SettledProfileForm: View {
     @State private var beckham = false
     @State private var fnmtExpiry: Date?
     @State private var fnmtKind: FnmtKind = .UNKNOWN
+    @State private var family = 0
     @State private var loaded = false
 
     init(initial: SettledProfile?, onSaved: @escaping (SettledProfile) -> Void, onCancel: @escaping () -> Void) {
@@ -386,6 +435,9 @@ struct SettledProfileForm: View {
                 }
                 Toggle("I file US taxes (US citizen or green card)", isOn: $usTax)
                 if permit == .DNV { Toggle("I'm on the Beckham regime", isOn: $beckham) }
+                Picker("Family members moving with you", selection: $family) {
+                    Text("None").tag(0); Text("1").tag(1); Text("2").tag(2); Text("3").tag(3); Text("4 or more").tag(4)
+                }
             }
             Section {
                 OptionalDate(label: "Digital certificate (FNMT) expiry date", value: $fnmtExpiry)
@@ -406,7 +458,8 @@ struct SettledProfileForm: View {
                         arrival: SDay(arrival), padron: padron.map { SDay($0) }, socialSecurity: ss.map { SDay($0) },
                         nationality: nat, licenceCountry: lic, ageBracket: age, usTaxpayer: usTax,
                         beckham: beckham && permit == .DNV,
-                        fnmtExpiry: fnmtExpiry.map { SDay($0) }, fnmtKind: fnmtExpiry == nil ? nil : fnmtKind))
+                        fnmtExpiry: fnmtExpiry.map { SDay($0) }, fnmtKind: fnmtExpiry == nil ? nil : fnmtKind,
+                        familyMembers: family))
                 }.buttonStyle(.borderedProminent)
                 if initial != nil { Button("Cancel", action: onCancel) }
             } footer: {
@@ -420,7 +473,7 @@ struct SettledProfileForm: View {
             permit = p.permitType; arrival = p.arrival.localDate; issue = p.permitIssue?.localDate; expiry = p.permitExpiry?.localDate
             padron = p.padron?.localDate; ss = p.socialSecurity?.localDate; nat = p.nationality; lic = p.licenceCountry
             age = p.ageBracket; usTax = p.usTaxpayer; beckham = p.beckham
-            fnmtExpiry = p.fnmtExpiry?.localDate; fnmtKind = p.fnmtKind ?? .UNKNOWN
+            fnmtExpiry = p.fnmtExpiry?.localDate; fnmtKind = p.fnmtKind ?? .UNKNOWN; family = min(p.familyMembers ?? 0, 4)
         }
     }
 }

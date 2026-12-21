@@ -27,6 +27,33 @@
     "residency_pass": "com.gothere.residency_pass",
     "bundle_settled_localista": "com.gothere.bundle_settled_localista"
   },
+  "funds": {
+    "_comment": "Amount = index x (applicant_pct + first_family_pct for the first family member + other_family_pct for each further one) / 100. basis = what the source states (per month or per year).",
+    "NLV": {
+      "index": "IPREM",
+      "index_monthly_eur": 600,
+      "index_annual_eur": 7200,
+      "applicant_pct": 400,
+      "first_family_pct": 100,
+      "other_family_pct": 100,
+      "basis": "monthly",
+      "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
+      "last_verified": "2026-12-21",
+      "disputed": false
+    },
+    "DNV": {
+      "index": "SMI",
+      "index_monthly_eur": 1221,
+      "index_annual_eur": 17094,
+      "applicant_pct": 200,
+      "first_family_pct": 75,
+      "other_family_pct": 25,
+      "basis": "annual",
+      "source_url": "https://www.exteriores.gob.es/Consulados/estambul/es/Comunicacion/Noticias/Paginas/Articulos/Requisitos-Visado-Teletrabajo.aspx",
+      "last_verified": "2026-12-21",
+      "disputed": true
+    }
+  },
   "rules": [
     {
       "id": "es_permit_renewal_nlv",
