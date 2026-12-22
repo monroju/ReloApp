@@ -115,8 +115,13 @@ enum MoneyInsuranceProviders {
         list.filter { $0.regions.contains("*") || (region != nil && $0.regions.contains(region!)) }
     }
 
-    static func insurance(forRegion region: String?) -> [MoneyProvider] {
-        applicable(insurance, region: region)
+    /// Providers whose cover does not fit a country's visa rules. Same list as the site's
+    /// `exclude_countries` in marketing/landing-page/_partners.json.
+    static let excluded: [String: Set<String>] = ["spain": ["genki"]]
+
+    static func insurance(forRegion region: String?, countryId: String? = nil) -> [MoneyProvider] {
+        let hidden = countryId.flatMap { excluded[$0] } ?? []
+        return applicable(insurance, region: region).filter { !hidden.contains($0.id) }
     }
 
     static func banking(forRegion region: String?) -> [MoneyProvider] {

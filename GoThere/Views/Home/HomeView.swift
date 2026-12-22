@@ -153,6 +153,7 @@ struct HomeView: View {
                         if isUnlocked {
                             Task {
                                 await destVM.selectDestination(dest.id)
+                                Analytics.destinationSelected(dest.id, previous: countrySelection.current, placement: "home")
                                 countrySelection.current = dest.id
                             }
                         } else {

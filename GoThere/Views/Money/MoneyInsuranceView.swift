@@ -31,7 +31,7 @@ struct MoneyInsuranceView: View {
 
                 section(title: "Health insurance",
                         subtitle: "Cover accepted for visas, plus options for nomads and shorter stays.",
-                        providers: MoneyInsuranceProviders.insurance(forRegion: region))
+                        providers: MoneyInsuranceProviders.insurance(forRegion: region, countryId: countryId))
 
                 section(title: "Banking",
                         subtitle: "Open a multi-currency account before you land, then a local one once you're settled.",
@@ -142,6 +142,9 @@ struct MoneyInsuranceView: View {
         .simultaneousGesture(TapGesture().onEnded {
             Analytics.log(.partnerLinkTapped, properties: ["partner": p.id, "country_id": countryId,
                                                            "is_partner": links.isPartner(p, countryId: countryId)])
+            if links.isPartner(p, countryId: countryId) {
+                Analytics.affiliateClicked(p.id, placement: "money_insurance", destination: countryId)
+            }
         })
     }
 

@@ -12,6 +12,13 @@ enum AnalyticsEvent: String {
     case loginCompleted = "login_completed"
     case installAttributed = "install_attributed"
 
+    // Funnel. `destination` and `visa_pathway` also ride on every event as super properties.
+    // iOS has no intro screens: started = login screen seen, completed = main tabs reached.
+    case onboardingStarted = "onboarding_started"
+    case onboardingCompleted = "onboarding_completed"
+    case destinationSelected = "destination_selected"   // props `destination`, `previous`, `placement`
+    case affiliateClicked = "affiliate_clicked"         // props `partner_id`, `placement`, `destination`
+
     // Wizard funnel
     case wizardStarted = "wizard_started"
     case wizardCompleted = "wizard_completed"
@@ -97,9 +104,94 @@ enum Analytics {
 
     /// Fire-and-forget. Captures via PostHog. Caller never blocks.
     static func log(_ event: AnalyticsEvent, properties: [String: Any] = [:]) {
-        PostHogSDK.shared.capture(event.rawValue, properties: properties)
+        let props = enrich(event, properties)
+        PostHogSDK.shared.capture(event.rawValue, properties: props)
+        if isInternalBuild { record(event.rawValue, props) }
         if event == .purchaseCompleted { lastPurchaseAt = Date() }
         if activationEvents.contains(event) { markActivated(via: event) }
+    }
+
+    /// Paywall and purchase events: `source` is also sent as `paywall_placement` (same as Android).
+    private static let placementEvents: Set<AnalyticsEvent> = [
+        .paywallViewed, .paywallDismissed, .purchaseStarted, .purchaseCompleted, .purchaseFailed
+    ]
+
+    /// Pure, unit tested.
+    static func enrich(_ event: AnalyticsEvent, _ properties: [String: Any]) -> [String: Any] {
+        guard placementEvents.contains(event), properties["paywall_placement"] == nil,
+              let source = properties["source"] else { return properties }
+        var props = properties
+        props["paywall_placement"] = source
+        return props
+    }
+
+    // MARK: - Funnel context
+
+    private static let destinationKey = "analytics_destination"
+    private static let pathwayKey = "analytics_visa_pathway"
+    private static let onboardingKey = "analytics_onboarding_v1"
+
+    /// Country now in use. Sent with every later event.
+    static func setDestination(_ id: String) {
+        UserDefaults.standard.set(id, forKey: destinationKey)
+        PostHogSDK.shared.register(["destination": id])
+    }
+
+    /// Visa track chosen in the wizard. Sent with every later event.
+    static func setVisaPathway(_ trackId: String) {
+        UserDefaults.standard.set(trackId, forKey: pathwayKey)
+        PostHogSDK.shared.register(["visa_pathway": trackId])
+    }
+
+    static func destinationSelected(_ id: String, previous: String, placement: String) {
+        guard id != previous else { return }
+        setDestination(id)
+        log(.destinationSelected, properties: ["destination": id, "previous": previous, "placement": placement])
+    }
+
+    /// Only for links that carry our tracking code.
+    static func affiliateClicked(_ partnerId: String, placement: String, destination: String) {
+        log(.affiliateClicked, properties: ["partner_id": partnerId, "placement": placement, "destination": destination])
+    }
+
+    /// Fires each onboarding step once per install. People who installed before this version
+    /// existed are skipped, so they do not look like new users.
+    static func onboardingStep(_ event: AnalyticsEvent) {
+        let defaults = UserDefaults.standard
+        let key = "\(onboardingKey)_\(event.rawValue)"
+        guard !defaults.bool(forKey: key) else { return }
+        defaults.set(true, forKey: key)
+        let age = Date().timeIntervalSince1970 - defaults.double(forKey: firstOpenKey)
+        guard isNewInstall(age: age) else { return }
+        log(event, properties: ["flow": "auth"])
+    }
+
+    static func isNewInstall(age: TimeInterval) -> Bool { age < 7 * 24 * 60 * 60 }
+
+    // MARK: - Debug log (simulator and TestFlight builds only)
+
+    struct LoggedEvent: Identifiable {
+        let id = UUID()
+        let at = Date()
+        let name: String
+        let properties: String
+    }
+
+    private static let recentLock = NSLock()
+    private static var recent: [LoggedEvent] = []
+
+    /// Newest first.
+    static func recentEvents() -> [LoggedEvent] {
+        recentLock.lock(); defer { recentLock.unlock() }
+        return recent.reversed()
+    }
+
+    private static func record(_ name: String, _ properties: [String: Any]) {
+        let text = properties.sorted { $0.key < $1.key }.map { "\($0.key): \($0.value)" }.joined(separator: "\n")
+        print("GTAnalytics \(name) \(text.replacingOccurrences(of: "\n", with: ", "))")
+        recentLock.lock(); defer { recentLock.unlock() }
+        recent.append(LoggedEvent(name: name, properties: text))
+        if recent.count > 200 { recent.removeFirst() }
     }
 
     /// Convenience for the very common country_id property shape.
@@ -136,6 +228,8 @@ enum Analytics {
             "acq_source": InstallAttribution.storedSource,
             "is_internal": isInternalBuild
         ])
+        if let id = defaults.string(forKey: destinationKey) { PostHogSDK.shared.register(["destination": id]) }
+        if let id = defaults.string(forKey: pathwayKey) { PostHogSDK.shared.register(["visa_pathway": id]) }
     }
 
     static func setAcquisitionSource(_ source: String) {
@@ -156,7 +250,7 @@ enum Analytics {
     }
 
     /// Simulator (Appetize) and TestFlight/dev-signed builds, so tester traffic can be filtered out.
-    private static var isInternalBuild: Bool {
+    static var isInternalBuild: Bool {
         #if targetEnvironment(simulator)
         return true
         #else
