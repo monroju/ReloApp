@@ -36,6 +36,17 @@ final class SeedCorrectionsTests: XCTestCase {
         XCTAssertEqual(SeedCorrections.fix(saved).title, SeedCorrections.licenseTitle)
     }
 
+    func testLongTermDrivingTextIsCorrected() {
+        let saved = TaskItem(
+            title: "Plan driving",
+            description: "Confirm whether you must exchange, re-test, or obtain a Spanish license depending on your situation and bilateral agreements.",
+            countryId: "spain"
+        )
+        let fixed = SeedCorrections.fix(saved)
+        XCTAssertEqual(fixed.description, SeedCorrections.longTermDescription)
+        XCTAssertEqual(fixed.title, "Plan driving")
+    }
+
     func testOtherTasksAreUntouched() {
         let own = TaskItem(title: "Buy a car", countryId: "spain")
         XCTAssertEqual(SeedCorrections.fix(own), own)

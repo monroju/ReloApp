@@ -20,14 +20,25 @@ enum SeedCorrections {
         url: "https://www.dgt.es/nuestros-servicios/permisos-de-conducir/permisos-extranjeros-y-de-fuerzas-y-cuerpos-de-seguridad/conducir-con-un-permiso-extranjero/"
     )]
 
+    /// A second task (seeded by the Android app into the same account) whose title is fine
+    /// but whose text left the exchange open.
+    private static let oldLongTermDescription =
+        "Confirm whether you must exchange, re-test, or obtain a Spanish license depending on your situation and bilateral agreements."
+    static let longTermDescription =
+        "A US license can't be exchanged in Spain, so staying long term means getting a Spanish one. If your license is from another country, check whether Spain has an exchange deal with it."
+
     private static func isOldLicense(_ countryId: String, _ title: String) -> Bool {
         countryId == "spain" && oldLicenseTitles.contains(title.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
     static func fix(_ task: TaskItem) -> TaskItem {
         // Tasks saved before countryId existed are Spain tasks.
-        guard isOldLicense(task.countryId ?? "spain", task.title) else { return task }
         var fixed = task
+        if task.description?.trimmingCharacters(in: .whitespacesAndNewlines) == oldLongTermDescription {
+            fixed.description = longTermDescription
+            return fixed
+        }
+        guard isOldLicense(task.countryId ?? "spain", task.title) else { return task }
         fixed.title = licenseTitle
         fixed.description = licenseDescription
         fixed.links = licenseLinks
@@ -35,8 +46,12 @@ enum SeedCorrections {
     }
 
     static func fix(_ task: DestinationTask) -> DestinationTask {
-        guard isOldLicense(task.destinationId, task.title) else { return task }
         var fixed = task
+        if task.description?.trimmingCharacters(in: .whitespacesAndNewlines) == oldLongTermDescription {
+            fixed.description = longTermDescription
+            return fixed
+        }
+        guard isOldLicense(task.destinationId, task.title) else { return task }
         fixed.title = licenseTitle
         fixed.description = licenseDescription
         fixed.links = licenseLinks
