@@ -241,7 +241,7 @@ def page():
     <h2>Before any of the six: the US-side paperwork</h2>
     <ol>{us}</ol>
     <h2>Track it in the app</h2>
-    <p>GoThere turns your chosen path into a step-by-step checklist with deadlines, document tracking and cost estimates. On iPhone it's free to download, and Spain and Canada are free.</p>
+    <p>GoThere turns your chosen path into a step-by-step checklist with deadlines, document tracking and cost estimates. On iPhone it's free to download, Canada is free, and Spain's first steps and visa wizard are free too.</p>
     <div class="badges"><a href="{IOS}">Download on the App Store</a><a href="{PLAY}">Get it on Google Play</a></div>
     <p class="note">This page is general information, not legal or tax advice. Thresholds change, often every January. Always confirm with the consulate that covers your state, and talk to an immigration lawyer for anything complicated. Last updated {UPDATED}.</p>
   </main>
