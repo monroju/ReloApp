@@ -197,7 +197,7 @@ private struct DocumentResultView: View {
                 header
                 if !analysis.deadlines.isEmpty {
                     ForEach(Array(analysis.deadlines.enumerated()), id: \.offset) { _, dl in
-                        deadlineCard(dl)
+                        deadlineCard(dl, analysis)
                     }
                 } else {
                     Label("No deadline stated in this document.", systemImage: "checkmark.circle")
@@ -248,7 +248,7 @@ private struct DocumentResultView: View {
         }
     }
 
-    private func deadlineCard(_ dl: DocumentAnalysis.Deadline) -> some View {
+    private func deadlineCard(_ dl: DocumentAnalysis.Deadline, _ analysis: DocumentAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(dl.dateAsWritten, systemImage: "clock.badge.exclamationmark")
                 .font(.headline)
@@ -266,6 +266,7 @@ private struct DocumentResultView: View {
                         .foregroundColor(.secondary)
                 }
             }
+            AddToSettledButton(deadline: dl, analysis: analysis)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
@@ -320,5 +321,30 @@ private struct DocumentResultView: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
+    }
+}
+
+/// "Add to my Settled timeline" for one scanned deadline. Shown only when Settled mode is on, a
+/// profile exists and the deadline has a real future date. The letter stays on this device.
+/// Twin of Android AddToSettledButton.
+private struct AddToSettledButton: View {
+    let deadline: DocumentAnalysis.Deadline
+    let analysis: DocumentAnalysis
+    @ObservedObject private var store = SettledStore.shared
+
+    var body: some View {
+        let today = SDay.today()
+        if SettledFlag.isOn, store.profile != nil,
+           let letter = SettledEngine.letterFrom(dateIso: deadline.dateIso, action: deadline.action,
+                                                 quote: deadline.sourceQuote, sender: analysis.sender, today: today) {
+            let added = store.letters.contains { $0.id == letter.id }
+            Button(added ? "Added to your Settled timeline" : "Add to my Settled timeline") {
+                store.addLetter(letter)
+                Analytics.log(.letterDeadlineAdded, properties: ["category": analysis.category ?? "other",
+                                                                  "days_until": today.days(until: letter.date)])
+            }
+            .buttonStyle(.bordered)
+            .disabled(added)
+        }
     }
 }
