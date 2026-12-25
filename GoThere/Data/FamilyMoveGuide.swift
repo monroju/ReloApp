@@ -29,7 +29,7 @@ enum FamilyMoveData {
             internationalSchooling: "Many British/American/IB schools in Madrid, Barcelona, Málaga, Valencia. ~$6,000–$15,000/yr.",
             homeschooling: "Legally grey — tolerated but not formally recognized. Most families enroll locally.",
             childHealthcare: "Children covered under the family's private policy (visa requirement) or public system once registered (empadronamiento + Seguridad Social).",
-            childVisaNote: "Children included as dependents on NLV/DNV. NLV adds +25% IPREM income per child; DNV +25% per child.",
+            childVisaNote: "Children included as dependents on NLV/DNV. NLV adds 100% of IPREM (€600/mo) per child; DNV adds 75% of SMI for the first family member and 25% for each extra.",
             tips: [
                 "Empadronar (register) the whole family at the town hall ASAP — it's the gateway to school placement and healthcare.",
                 "Public school spots are assigned by catchment; secure housing before the spring enrollment window.",

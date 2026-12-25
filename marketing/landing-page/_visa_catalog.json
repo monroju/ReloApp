@@ -7,7 +7,7 @@
     "name": "Non-Lucrative Visa",
     "shortName": "NLV",
     "category": "passiveIncome",
-    "income": "~€2,400/mo passive (4× IPREM, +25% per dependent)",
+    "income": "~€2,400/mo passive (4× IPREM, +€600 per dependent)",
     "monthlyIncomeEUR": 2400,
     "processingTime": "Up to 3 months (legal max)",
     "duration": "1yr → 2/2/5 renewals",
@@ -17,7 +17,7 @@
     "costEstimate": "$153 consular fee (US) + lawyer optional",
     "pros": [
       "No employer needed",
-      "Family included (+25% IPREM per dependent)",
+      "Family included (+100% IPREM, €600/mo, per dependent)",
       "Path to EU passport"
     ],
     "cons": [

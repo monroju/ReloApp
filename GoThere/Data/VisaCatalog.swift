@@ -28,7 +28,7 @@ enum VisaCatalog {
             countryId: "spain", countryFlag: "🇪🇸", countryName: "Spain",
             name: "Non-Lucrative Visa", shortName: "NLV",
             category: .passiveIncome,
-            income: "~€2,400/mo passive (4× IPREM, +25% per dependent)",
+            income: "~€2,400/mo passive (4× IPREM, +€600 per dependent)",
             monthlyIncomeEUR: 2400,
             dependentMultiplier: 0.25,
             processingTime: "Up to 3 months (legal max)",
@@ -37,7 +37,7 @@ enum VisaCatalog {
             pathToPR: "5 years",
             pathToCitizenship: "10y (2y Latin Am/Sephardic)",
             costEstimate: "$153 consular fee (US) + lawyer optional",
-            pros: ["No employer needed", "Family included (+25% IPREM per dependent)", "Path to EU passport"],
+            pros: ["No employer needed", "Family included (+100% IPREM, €600/mo, per dependent)", "Path to EU passport"],
             cons: ["No work in Spain at all", "Renewal scrutinizes time outside Spain", "Costly health insurance required"],
             officialUrl: "https://www.exteriores.gob.es/Consulados/sanfrancisco/en/ServiciosConsulares/Paginas/Consular/Visado-de-residencia-no-lucrativa.aspx",
             wizardTrackId: "es_non_lucrative"
