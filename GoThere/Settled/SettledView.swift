@@ -146,24 +146,38 @@ struct SettledView: View {
     }
 }
 
-/// First live partner for this rule, inside its CTA window. Hidden when none is live in the app feed.
+/// Help (gestor/tax) CTA, then health insurance CTA, for one deadline. Each hides itself when not live.
 struct PartnerCtaButton: View {
     let deadline: SettledDeadline
     let label: LocalizedStringKey
     let placement: String
+
+    var body: some View {
+        PartnerCtaSingle(deadline: deadline, cta: deadline.rule.partnerCta, label: label, placement: placement, kind: "help")
+        PartnerCtaSingle(deadline: deadline, cta: deadline.rule.insuranceCta, label: "Compare health insurance", placement: placement, kind: "insurance")
+    }
+}
+
+/// First live partner for one CTA, inside its window. Hidden when none is live in the app feed.
+private struct PartnerCtaSingle: View {
+    let deadline: SettledDeadline
+    let cta: SettledPartnerCta?
+    let label: LocalizedStringKey
+    let placement: String
+    let kind: String
     @ObservedObject private var partners = PartnerLinks.shared
 
     var body: some View {
-        if let cta = deadline.rule.partnerCta,
-           cta.showFromDaysBefore == 0 || (deadline.daysUntil ?? 0) <= cta.showFromDaysBefore,
-           let hit = cta.partnerIds.lazy.compactMap({ id in partners.url(forPartnerId: id, countryId: countryId).map { (id, $0) } }).first {
+        if let hit = SettledPartnerCta.pick(cta, daysUntil: deadline.daysUntil, urlFor: { partners.url(forPartnerId: $0, countryId: countryId) }) {
+            let props: [String: Any] = ["partner": hit.0, "rule_id": deadline.rule.id, "placement": placement, "kind": kind]
             VStack(alignment: .leading, spacing: 2) {
                 Button(label) {
-                    Analytics.log(.partnerCtaClicked, properties: ["partner": hit.0, "rule_id": deadline.rule.id, "placement": placement, "is_partner": true])
+                    Analytics.log(.partnerCtaClicked, properties: props.merging(["is_partner": true]) { $1 })
                     UIApplication.shared.open(hit.1)
                 }.buttonStyle(.borderedProminent)
                 Text("Partner link: GoThere may earn a commission at no extra cost to you.").font(.caption2).foregroundStyle(.secondary)
             }
+            .onAppear { Analytics.log(.partnerCtaShown, properties: props) }
         }
     }
 }
@@ -331,6 +345,8 @@ struct SettledProfileForm: View {
     @State private var age: AgeBracket = .UNDER_65
     @State private var usTax = true
     @State private var beckham = false
+    @State private var fnmtExpiry: Date?
+    @State private var fnmtKind: FnmtKind = .UNKNOWN
     @State private var loaded = false
 
     init(initial: SettledProfile?, onSaved: @escaping (SettledProfile) -> Void, onCancel: @escaping () -> Void) {
@@ -372,12 +388,25 @@ struct SettledProfileForm: View {
                 if permit == .DNV { Toggle("I'm on the Beckham regime", isOn: $beckham) }
             }
             Section {
+                OptionalDate(label: "Digital certificate (FNMT) expiry date", value: $fnmtExpiry)
+                if fnmtExpiry != nil {
+                    Picker("Certificate type", selection: $fnmtKind) {
+                        Text("RSA").tag(FnmtKind.RSA); Text("ECC").tag(FnmtKind.ECC); Text("Not sure").tag(FnmtKind.UNKNOWN)
+                    }
+                }
+            } header: {
+                Text("Digital certificate")
+            } footer: {
+                Text("Your browser shows the type in the certificate details. Certificates issued before 2026 are RSA. Kept on this phone only.")
+            }
+            Section {
                 Button(initial == nil ? "Save and switch to Settled mode" : "Save") {
                     onSaved(SettledProfile(
                         permitType: permit, permitIssue: issue.map { SDay($0) }, permitExpiry: expiry.map { SDay($0) },
                         arrival: SDay(arrival), padron: padron.map { SDay($0) }, socialSecurity: ss.map { SDay($0) },
                         nationality: nat, licenceCountry: lic, ageBracket: age, usTaxpayer: usTax,
-                        beckham: beckham && permit == .DNV))
+                        beckham: beckham && permit == .DNV,
+                        fnmtExpiry: fnmtExpiry.map { SDay($0) }, fnmtKind: fnmtExpiry == nil ? nil : fnmtKind))
                 }.buttonStyle(.borderedProminent)
                 if initial != nil { Button("Cancel", action: onCancel) }
             } footer: {
@@ -391,6 +420,7 @@ struct SettledProfileForm: View {
             permit = p.permitType; arrival = p.arrival.localDate; issue = p.permitIssue?.localDate; expiry = p.permitExpiry?.localDate
             padron = p.padron?.localDate; ss = p.socialSecurity?.localDate; nat = p.nationality; lic = p.licenceCountry
             age = p.ageBracket; usTax = p.usTaxpayer; beckham = p.beckham
+            fnmtExpiry = p.fnmtExpiry?.localDate; fnmtKind = p.fnmtKind ?? .UNKNOWN
         }
     }
 }

@@ -59,7 +59,9 @@ enum Nationality: String, Codable, CaseIterable { case US, UK, OTHER }
 enum LicenceCountry: String, Codable, CaseIterable { case US, UK, EU, OTHER, NONE }
 enum AgeBracket: String, Codable, CaseIterable { case UNDER_65, AGE_65_PLUS }
 enum SettledTier: String, Codable { case FREE, PAID }
-enum SettledCategory: String, Codable { case RESIDENCY, PADRON, DRIVING, HEALTHCARE, CITIZENSHIP, TAX_ES, TAX_US }
+enum SettledCategory: String, Codable { case RESIDENCY, PADRON, DRIVING, HEALTHCARE, CITIZENSHIP, TAX_ES, TAX_US, DIGITAL_ID }
+/// FNMT certificate key type. FNMT limits RSA certificates to the date in the rule (not_after).
+enum FnmtKind: String, Codable, CaseIterable { case RSA, ECC, UNKNOWN }
 
 struct SettledProfile: Codable, Equatable {
     var country: String = "ES"
@@ -74,10 +76,14 @@ struct SettledProfile: Codable, Equatable {
     var ageBracket: AgeBracket = .UNDER_65
     var usTaxpayer: Bool = false
     var beckham: Bool = false
+    /// FNMT digital certificate. Optional so older saved profiles decode. Device only, never in the bridge doc.
+    var fnmtExpiry: SDay? = nil
+    var fnmtKind: FnmtKind? = nil
 }
 
 enum SettledTrigger: Equatable {
-    case anchor(anchor: String, years: Int, months: Int, days: Int, repeatMonths: Int, alignYearEnd: Bool)
+    /// notAfter caps the anchor date itself (FNMT limits RSA certificates to 2028-12-31).
+    case anchor(anchor: String, years: Int, months: Int, days: Int, repeatMonths: Int, alignYearEnd: Bool, notAfter: SDay? = nil)
     case annual(month: Int, day: Int)
     case info
 }
@@ -90,9 +96,22 @@ struct SettledAppliesTo: Equatable {
     var usTaxpayer: Bool?
     var beckham: Bool?
     var requiresAnchors: Set<String> = []
+    var fnmtKinds: Set<FnmtKind>? = nil
 }
 
-struct SettledPartnerCta: Equatable { let partnerIds: [String]; let showFromDaysBefore: Int }
+struct SettledPartnerCta: Equatable {
+    let partnerIds: [String]
+    let showFromDaysBefore: Int
+
+    /// Partner to show: nil outside the window or when no listed partner is live ([urlFor] returns nil).
+    static func pick(_ cta: SettledPartnerCta?, daysUntil: Int?, urlFor: (String) -> URL?) -> (String, URL)? {
+        guard let cta else { return nil }
+        let inWindow = daysUntil == nil || cta.showFromDaysBefore == 0 || daysUntil! <= cta.showFromDaysBefore
+        guard inWindow else { return nil }
+        for id in cta.partnerIds { if let url = urlFor(id) { return (id, url) } }
+        return nil
+    }
+}
 
 struct SettledRule: Identifiable, Equatable {
     let id: String
@@ -112,6 +131,8 @@ struct SettledRule: Identifiable, Equatable {
     let disputed: Bool
     let variesByRegion: Bool
     let partnerCta: SettledPartnerCta?
+    /// Health insurance partners, shown next to residency renewals.
+    var insuranceCta: SettledPartnerCta? = nil
     let action: String?
 }
 
@@ -154,6 +175,7 @@ enum SettledEngine {
         if let d = p.permitExpiry { out["permit_expiry"] = d }
         if let d = p.padron { out["padron"] = d }
         if let d = p.socialSecurity { out["social_security"] = d }
+        if let d = p.fnmtExpiry { out["fnmt_expiry"] = d }
         // Licence clock runs from becoming a resident; earliest known date so the reminder is never late.
         out["residency_start"] = [p.arrival, p.permitIssue].compactMap { $0 }.min()!
         return out
@@ -168,6 +190,7 @@ enum SettledEngine {
         if let s = a.ageBrackets, !s.contains(p.ageBracket) { return false }
         if let b = a.usTaxpayer, b != p.usTaxpayer { return false }
         if let b = a.beckham, b != p.beckham { return false }
+        if let s = a.fnmtKinds, !s.contains(p.fnmtKind ?? .UNKNOWN) { return false }
         if !a.requiresAnchors.isSubset(of: Set(anchors.keys)) { return false }
         return true
     }
@@ -180,8 +203,9 @@ enum SettledEngine {
             let this = SDay(year: today.year, month: month, day: min(day, SDay.daysIn(today.year, month)))
             if this >= today { return this }
             return SDay(year: today.year + 1, month: month, day: min(day, SDay.daysIn(today.year + 1, month)))
-        case let .anchor(anchor, years, months, days, repeatMonths, alignYearEnd):
-            guard let base = anchors[anchor] else { return nil }
+        case let .anchor(anchor, years, months, days, repeatMonths, alignYearEnd, notAfter):
+            guard let raw = anchors[anchor] else { return nil }
+            let base = notAfter.map { min(raw, $0) } ?? raw
             func occurrence(_ k: Int) -> SDay {
                 var d = base.plusMonths(years * 12 + months + k * repeatMonths).plusDays(days)
                 if alignYearEnd { d = SDay(year: d.year, month: 12, day: 31) }
@@ -217,6 +241,11 @@ enum SettledEngine {
                 case let (a?, b?): return a == b ? x.rule.id < y.rule.id : a < b
                 }
             }
+    }
+
+    /// Rows that may go to the Localista bridge doc: Digital ID rows stay on the device.
+    static func bridgeRows(_ timeline: [SettledDeadline]) -> [SettledDeadline] {
+        timeline.filter { $0.rule.category != .DIGITAL_ID }
     }
 
     static func nextDeadlines(_ timeline: [SettledDeadline], n: Int = 3) -> [SettledDeadline] {
@@ -267,7 +296,8 @@ enum SettledEngine {
             guard let anchor = tr["anchor"] as? String else { throw ParseError.bad("\(id) anchor") }
             trigger = .anchor(anchor: anchor, years: tr["years"] as? Int ?? 0, months: tr["months"] as? Int ?? 0,
                               days: tr["days"] as? Int ?? 0, repeatMonths: tr["repeat_months"] as? Int ?? 0,
-                              alignYearEnd: tr["align_year_end"] as? Bool ?? false)
+                              alignYearEnd: tr["align_year_end"] as? Bool ?? false,
+                              notAfter: (tr["not_after"] as? String).flatMap(SDay.init(iso:)))
         case "annual":
             guard let m = tr["month"] as? Int, let d = tr["day"] as? Int else { throw ParseError.bad("\(id) annual") }
             trigger = .annual(month: m, day: d)
@@ -288,17 +318,19 @@ enum SettledEngine {
             ageBrackets: try set("age_brackets", AgeBracket.self),
             usTaxpayer: a["us_taxpayer"] as? Bool,
             beckham: a["beckham"] as? Bool,
-            requiresAnchors: Set(a["requires_anchors"] as? [String] ?? []))
+            requiresAnchors: Set(a["requires_anchors"] as? [String] ?? []),
+            fnmtKinds: try set("fnmt_kinds", FnmtKind.self))
         guard let cat = (r["category"] as? String).flatMap(SettledCategory.init(rawValue:)),
               let tier = (r["tier"] as? String).flatMap(SettledTier.init(rawValue:)),
               let title = (t?["title"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) ?? r["title"] as? String,
               let explanation = (t?["explanation"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) ?? r["explanation"] as? String,
               let source = r["source_url"] as? String,
               let verified = (r["last_verified"] as? String).flatMap(SDay.init(iso:)) else { throw ParseError.bad("\(id) fields") }
-        let cta = (r["partner_cta"] as? [String: Any]).flatMap { c -> SettledPartnerCta? in
+        func ctaOf(_ key: String) -> SettledPartnerCta? { (r[key] as? [String: Any]).flatMap { c -> SettledPartnerCta? in
             guard let ids = c["partner_ids"] as? [String], let from = c["show_from_days_before"] as? Int else { return nil }
             return SettledPartnerCta(partnerIds: ids, showFromDaysBefore: from)
-        }
+        } }
+        let cta = ctaOf("partner_cta")
         let secondary = (r["secondary_url"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let action = (r["action"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         return SettledRule(
@@ -307,7 +339,7 @@ enum SettledEngine {
             tier: tier, title: title, explanation: explanation, checklist: t?["checklist"] as? [String] ?? r["checklist"] as? [String] ?? [],
             sourceUrl: source, secondaryUrl: secondary, lastVerified: verified,
             disputed: r["disputed"] as? Bool ?? false, variesByRegion: r["varies_by_region"] as? Bool ?? false,
-            partnerCta: cta, action: action)
+            partnerCta: cta, insuranceCta: ctaOf("insurance_cta"), action: action)
     }
 }
 
