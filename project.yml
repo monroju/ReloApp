@@ -52,6 +52,19 @@ targets:
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
         CODE_SIGN_ENTITLEMENTS: GoThere/App/GoThere.entitlements
+    postBuildScripts:
+      # Readable crash reports need the symbols. Release only, and a failed upload never fails the build.
+      - name: Upload crash symbols
+        script: |
+          [ "$CONFIGURATION" = "Release" ] || exit 0
+          "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run" || echo "warning: crash symbols not uploaded"
+        inputFiles:
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${PRODUCT_NAME}
+          - ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Info.plist
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/GoogleService-Info.plist
+          - $(TARGET_BUILD_DIR)/$(EXECUTABLE_PATH)
+        basedOnDependencyAnalysis: false
     dependencies:
       - package: firebase-ios-sdk
         product: FirebaseAuth
@@ -61,6 +74,8 @@ targets:
         product: FirebaseStorage
       - package: firebase-ios-sdk
         product: FirebaseMessaging
+      - package: firebase-ios-sdk
+        product: FirebaseCrashlytics
       - package: posthog-ios
         product: PostHog
 
