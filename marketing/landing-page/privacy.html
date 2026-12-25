@@ -24,7 +24,7 @@
 <div class="container">
 
 <h1>Privacy Policy</h1>
-<p class="updated">Last updated: December 4, 2026</p>
+<p class="updated">Last updated: December 21, 2026</p>
 
 <p>GoThere ("we", "our", or "the app") helps people plan a move abroad. This policy covers the
 mobile apps, the website at getgothere.app, and the public assistant endpoint at
@@ -45,6 +45,12 @@ these only to work out your residency and tax deadlines and remind you before th
 your device and in your account in Firestore, together with your next three deadlines, so our sister app
 Localista can show them to you when you sign in there with the same account. Optional dates can be left
 blank, and you can delete all of it at any time with "Leave Settled mode".</p>
+<p><strong>Settled mode items kept on your device only:</strong> the number of family members moving with
+you (used to work out how much money a renewal asks for), your digital certificate's expiry date and type,
+the renewal checklist items you tick, your answers to the quarterly check-up, and deadlines you add from a
+scanned letter (the date, a short description, the sender and the sentence from the letter that states the
+deadline). These stay on your phone. They are never sent to us, never stored in your account and never
+shown in Localista. "Leave Settled mode" deletes them.</p>
 <p><strong>Trips abroad (days tracker):</strong> Trip dates you log stay on your device only. They are
 copied to your account only if you turn on "Back up trips to my account", and turning it off deletes the
 copy. We never use location services to track where you are.</p>
@@ -89,6 +95,17 @@ Anthropic, which generates the response. We do not use these requests to train m
 retain them beyond what is needed to return the answer to you. Avoid putting sensitive personal
 details into free-text AI prompts. See the
 <a href="https://www.anthropic.com/legal/privacy" target="_blank" rel="noopener">Anthropic Privacy Policy</a>.</p>
+<p><strong>Document scanner:</strong> When you scan a letter or form, the photo you choose is sent through our
+server to Anthropic so it can be read and explained back to you. Official letters can contain your name,
+address and ID numbers, so only scan documents you are comfortable sharing for this purpose. We do not save
+the photo or the explanation on our servers, and the photo is not added to your account. If a reading fails, a
+short technical error log can include part of the failed response; these logs are kept only for our hosting
+provider's standard log period and are used only to fix errors. If you choose to add
+a deadline from the result to Settled mode, it is saved on your device only, as described in section 1.</p>
+<p><strong>Usage limits:</strong> To prevent abuse of the AI features, our server keeps a daily count of
+requests for each account, or for a one-way scrambled (hashed) form of the network address when you are not
+signed in. The count holds no message or document content and is deleted automatically after about three
+days.</p>
 
 <h2>6. Assistant Endpoint (getgothere.app/mcp)</h2>
 <p>We publish a citizenship-by-descent tool that AI assistants such as ChatGPT and Claude can call.
