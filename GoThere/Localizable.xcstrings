@@ -2607,6 +2607,16 @@
         }
       }
     },
+    "Compare health insurance": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara seguros médicos"
+          }
+        }
+      }
+    },
     "Compare Spain visas in app": {
       "localizations": {
         "es": {
