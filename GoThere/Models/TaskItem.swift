@@ -14,10 +14,12 @@ struct TaskItem: Codable, Identifiable, Hashable {
     var countryId: String?
     var links: [AppLink]?
     var notes: String?
+    /// "seed" or "wizard" for steps we wrote, nil for the user's own. Drives `MovePack.isLocked`.
+    var source: String?
 
     enum CodingKeys: String, CodingKey {
         case id, title, description, category, completed
-        case dueAt, createdAt, cityId, cityName, countryId, links, notes
+        case dueAt, createdAt, cityId, cityName, countryId, links, notes, source
     }
 }
 

@@ -24,6 +24,8 @@ struct TasksView: View {
     // Celebration
     @State private var celebratePhase: String?
 
+    @State private var showPlanPaywall = false
+
     // Tip dismissed
     @State private var tipDismissed = false
 
@@ -75,32 +77,19 @@ struct TasksView: View {
 
                         // Task phases
                         ForEach(vm.tasksByPhase, id: \.0) { phaseName, tasks in
+                            if phaseName == firstLockedPhase {
+                                Section {
+                                    UnlockPlanCard(lockedCount: lockedCount, countryName: currentCountryName) {
+                                        showPlanPaywall = true
+                                    }
+                                }
+                            }
                             Section(phaseName) {
                                 ForEach(tasks) { task in
-                                    TaskRow(
-                                        task: task,
-                                        onToggle: { vm.toggleCompleted(task) },
-                                        onSetDate: {
-                                            selectedDate = task.dueAt ?? Date()
-                                            datePickerTask = task
-                                        },
-                                        onEditNotes: {
-                                            notesText = task.notes ?? ""
-                                            notesTask = task
-                                        },
-                                        onLinkClick: { urlStr in
-                                            handleTaskLink(urlStr)
-                                        }
-                                    )
-                                    .swipeActions(edge: .trailing) {
-                                        if task.dueAt != nil {
-                                            Button {
-                                                vm.addToCalendar(task)
-                                            } label: {
-                                                Label("Calendar", systemImage: "calendar.badge.plus")
-                                            }
-                                            .tint(.blue)
-                                        }
+                                    if isLocked(task) {
+                                        LockedTaskRow(task: task) { showPlanPaywall = true }
+                                    } else {
+                                        taskRow(task)
                                     }
                                 }
                             }
@@ -179,6 +168,10 @@ struct TasksView: View {
                 Button("Cancel", role: .cancel) {}
             }
             .modifier(TaskSeedTriggers(vm: vm, purchaseManager: purchaseManager))
+            .sheet(isPresented: $showPlanPaywall) {
+                PaywallView(source: "locked_step", countryId: countrySelection.current)
+                    .environmentObject(purchaseManager)
+            }
             .task {
                 vm.startListening()
                 vm.autoSeedUnlockedCountries(purchaseManager)
@@ -196,6 +189,50 @@ struct TasksView: View {
             }
             .onChange(of: vm.tasksByPhase.map { $0.1.map(\.completed) }) { _ in
                 checkPhaseCompletion()
+            }
+        }
+    }
+
+    // MARK: - Locked steps (full plan not bought)
+
+    private func isLocked(_ task: TaskItem) -> Bool {
+        MovePack.isLocked(task, hasFullPlan: purchaseManager.hasFullPlan(countrySelection.current))
+    }
+
+    private var lockedCount: Int { vm.filteredTasks.filter { isLocked($0) }.count }
+
+    private var firstLockedPhase: String? {
+        vm.tasksByPhase.first { phase in phase.1.contains { isLocked($0) } }?.0
+    }
+
+    private var currentCountryName: String {
+        DestinationConfig.getDestination(countrySelection.current)?.displayName ?? String(localized: "your country")
+    }
+
+    private func taskRow(_ task: TaskItem) -> some View {
+        TaskRow(
+            task: task,
+            onToggle: { vm.toggleCompleted(task) },
+            onSetDate: {
+                selectedDate = task.dueAt ?? Date()
+                datePickerTask = task
+            },
+            onEditNotes: {
+                notesText = task.notes ?? ""
+                notesTask = task
+            },
+            onLinkClick: { urlStr in
+                handleTaskLink(urlStr)
+            }
+        )
+        .swipeActions(edge: .trailing) {
+            if task.dueAt != nil {
+                Button {
+                    vm.addToCalendar(task)
+                } label: {
+                    Label("Calendar", systemImage: "calendar.badge.plus")
+                }
+                .tint(.blue)
             }
         }
     }
@@ -406,7 +443,8 @@ struct TasksView: View {
         let taskItems = seedTasks.map { seed in
             TaskItem(title: seed.title, description: seed.description,
                      category: Phases.getDisplayName(seed.phaseId), countryId: countryId,
-                     links: seed.links?.map { AppLink(label: $0.label, url: $0.url) })
+                     links: seed.links?.map { AppLink(label: $0.label, url: $0.url) },
+                     source: "seed")
         }
         Task { try? await TaskRepository.shared.insertTasks(taskItems) }
     }
@@ -542,6 +580,59 @@ struct TaskRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+// MARK: - Locked plan
+
+private struct UnlockPlanCard: View {
+    let lockedCount: Int
+    let countryName: String
+    let onUnlock: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("\(lockedCount) more steps in your plan")
+                .font(.headline)
+            Text("Research is free. The \(countryName) pack opens documents, application, arrival and residency.")
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+            Button(action: onUnlock) {
+                Text("See the full plan").frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.goRaised)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// Title only: the how-to, links and date are what the pack unlocks. The user's own note stays readable.
+private struct LockedTaskRow: View {
+    let task: TaskItem
+    let onUnlock: () -> Void
+
+    var body: some View {
+        Button(action: onUnlock) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(task.title)
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    if let notes = task.notes, !notes.isEmpty {
+                        Text(notes)
+                            .font(.caption)
+                            .foregroundColor(.primary)
+                    }
+                }
+                Spacer()
+                Image(systemName: "lock.fill")
+                    .font(.caption)
+                    .foregroundColor(.goPrimary)
+                    .accessibilityLabel("Locked")
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("See the full plan")
     }
 }
 

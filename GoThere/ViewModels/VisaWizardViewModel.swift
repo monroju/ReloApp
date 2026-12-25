@@ -124,7 +124,9 @@ final class VisaWizardViewModel: ObservableObject {
             // Auto-create Calendar events for tasks with a due date. Tagged source="wizard"
             // so a future bulk-clear path can distinguish them from manually-added events.
             // Per-task try? so one failure doesn't block the rest of the wizard save.
-            for task in generatedTasks where task.dueAt != nil {
+            // Locked steps keep their date on the task, so it is there once the plan is bought.
+            let hasFullPlan = selectedTrack.map { PurchaseManager.shared.hasFullPlan($0.countryId) } ?? true
+            for task in generatedTasks where task.dueAt != nil && !MovePack.isLocked(task, hasFullPlan: hasFullPlan) {
                 try? await EventsRepository.shared.addEventFromTask(task)
             }
 

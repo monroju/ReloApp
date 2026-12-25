@@ -593,7 +593,7 @@ struct ResourcesView: View {
                 await vm.loadDocuments(for: countrySelection.current)
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView(source: "resources")
+                PaywallView(source: "resources", countryId: countrySelection.current)
             }
             .sheet(item: $presentedJourney) { journey in
                 RealJourneyView(journey: journey)

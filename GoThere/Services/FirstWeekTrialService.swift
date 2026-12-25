@@ -4,6 +4,8 @@ import Foundation
 /// so new users feel the full content depth before hitting the paywall. Mirrors Localista's
 /// freemium-preview pattern (premium guide unlocked for first-session users).
 ///
+/// Ended for new installs, kept for installs that already had it (see `MovePack`).
+///
 /// Tied to the install date stored in UserDefaults, NOT to anything resettable by signing
 /// out, so users can't farm repeat trials. After expiry, normal paywall gating applies.
 enum FirstWeekTrialService {
@@ -19,8 +21,13 @@ enum FirstWeekTrialService {
         }
     }
 
+    static func installedAt(_ defaults: UserDefaults = .standard) -> TimeInterval {
+        defaults.double(forKey: installedAtKey)
+    }
+
     static var isActive: Bool {
-        let installed = UserDefaults.standard.double(forKey: installedAtKey)
+        guard MovePack.isExistingInstall() else { return false }
+        let installed = installedAt()
         if installed == 0 { return false }
         return Date().timeIntervalSince1970 - installed < trialLengthDays
     }

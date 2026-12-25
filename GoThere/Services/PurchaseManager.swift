@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import StoreKit
 import FirebaseFirestore
@@ -5,7 +6,7 @@ import FirebaseFirestore
 private typealias StoreTransaction = StoreKit.Transaction
 
 /// State machine for the all-access subscription introduced in the freemium pivot.
-/// Encoded to Firestore via `dictionaryRepresentation`; decoded by `loadFromFirestore`.
+/// Encoded to Firestore via `dictionaryRepresentation`; decoded by `from(dictionary:)`.
 enum SubscriptionStatus: Equatable {
     case none
     case active(expires: Date)
@@ -13,9 +14,12 @@ enum SubscriptionStatus: Equatable {
     case gracePeriod
     case expired
 
+    /// Grace period: Apple is retrying the payment and the user must keep access meanwhile.
     var isActive: Bool {
-        if case .active = self { return true }
-        return false
+        switch self {
+        case .active, .gracePeriod: return true
+        case .none, .billingRetry, .expired: return false
+        }
     }
 
     /// Firestore-friendly representation. Date is stored as a Unix timestamp so the
@@ -74,6 +78,8 @@ final class PurchaseManager: ObservableObject {
     static let productArgentina = "com.gothere.argentina_pack"
     static let productHungary = "com.gothere.hungary_pack"
     static let productUkAncestry = "com.gothere.uk_ancestry_pack"
+    /// Full Spain plan, for installs that did not get Spain free. See `MovePack`.
+    static let productSpain = "com.gothere.spain_pack"
     static let productAllCountries = "com.gothere.all_countries"
 
     // New SKUs for the freemium pivot. Runtime-safe — `loadProducts` tolerates
@@ -92,9 +98,9 @@ final class PurchaseManager: ObservableObject {
     static let productBundleSettledLocalista = "com.gothere.bundle_settled_localista" // placeholder, not loaded
     static let settledProducts: Set<String> = [productSettledAnnual, productResidencyPass]
 
-    /// Countries unlocked by the Europe region bundle. Excludes Spain (always free).
+    /// Countries unlocked by the Europe region bundle. Spain is open to all, the bundle adds its full plan.
     static let europeBundleCountries: [String] = [
-        "portugal", "ireland", "italy", "germany", "poland", "hungary", "uk_ancestry"
+        "spain", "portugal", "ireland", "italy", "germany", "poland", "hungary", "uk_ancestry"
     ]
 
     /// Countries unlocked by the Americas region bundle. Excludes Canada (always free).
@@ -102,12 +108,39 @@ final class PurchaseManager: ObservableObject {
 
     static let allPaidCountries: [String] = europeBundleCountries + americasBundleCountries
 
+    /// Everyone can open Spain and Canada. Spain's full plan is sold separately (see `MovePack`).
+    /// Canada is free for the v1 launch of the Fast-Track Eligibility module to ride the Bill C-3 news cycle.
+    static let freeCountries: Set<String> = ["spain", "canada"]
+
+    /// Countries each one-time product unlocks.
+    static let countriesBySKU: [String: [String]] = [
+        productSpain: ["spain"],
+        productPortugal: ["portugal"],
+        productMexico: ["mexico"],
+        productIreland: ["ireland"],
+        productItaly: ["italy"],
+        productGermany: ["germany"],
+        productPoland: ["poland"],
+        productArgentina: ["argentina"],
+        productHungary: ["hungary"],
+        productUkAncestry: ["uk_ancestry"],
+        productAllCountries: allPaidCountries,
+        productEuropeBundle: europeBundleCountries,
+        productAmericasBundle: americasBundleCountries
+    ]
+
+    static func countries(for skus: Set<String>) -> Set<String> {
+        skus.reduce(into: freeCountries) { $0.formUnion(countriesBySKU[$1] ?? []) }
+    }
+
+    /// The single-country pack for a country, when there is one.
+    static func packProduct(for countryId: String) -> String? {
+        countriesBySKU.first { $0.value == [countryId] }?.key
+    }
+
     // MARK: - Published state
 
-    /// Spain and Canada are always free.
-    /// Spain is GoThere's original launch destination.
-    /// Canada is free for the v1 launch of the Fast-Track Eligibility module to ride the Bill C-3 news cycle.
-    @Published var unlockedCountries: Set<String> = ["spain", "canada"]
+    @Published var unlockedCountries: Set<String> = PurchaseManager.freeCountries
     @Published var products: [Product] = []
     /// True while `loadProducts()` is running. Paywalls show a loading row instead of prices.
     @Published var isLoadingProducts = false
@@ -182,9 +215,17 @@ final class PurchaseManager: ObservableObject {
     // MARK: - Lifecycle
 
     private var transactionListener: Task<Void, Never>?
+    private var accountObserver: AnyCancellable?
 
     private init() {
         transactionListener = listenForTransactions()
+        accountObserver = AuthService.shared.$currentUser
+            .map { $0?.uid }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] uid in
+                Task { @MainActor in await self?.loadPromoAccess(uid: uid) }
+            }
         Task {
             await refreshLegacyEntitlement()
             await loadProducts()
@@ -246,6 +287,7 @@ final class PurchaseManager: ObservableObject {
                 Self.productArgentina,
                 Self.productHungary,
                 Self.productUkAncestry,
+                Self.productSpain,
                 Self.productAllCountries,
                 // Freemium pivot SKUs.
                 Self.productAllAccessMonthly,
@@ -344,6 +386,18 @@ final class PurchaseManager: ObservableObject {
         return unlockedCountries.contains(countryId)
     }
 
+    /// True when every step of the country's plan is open. Same as `isCountryUnlocked` except for
+    /// `MovePack.paidPlanCountries`, which anyone can open but whose later steps are sold.
+    func hasFullPlan(_ countryId: String) -> Bool {
+        guard MovePack.paidPlanCountries.contains(countryId) else { return isCountryUnlocked(countryId) }
+        if hasAllAccess { return true }
+        if ownedSKUs.contains(where: { Self.countriesBySKU[$0]?.contains(countryId) == true }) { return true }
+        return MovePack.isGrandfathered(
+            existingInstall: MovePack.isExistingInstall(),
+            accountCreatedAt: AuthService.shared.currentUser?.metadata.creationDate
+        )
+    }
+
     func formattedPrice(for productId: String) -> String {
         // Never show a made-up price: a wrong number on a buy button is worse than none.
         products.first { $0.id == productId }?.displayPrice ?? "—"
@@ -388,31 +442,8 @@ final class PurchaseManager: ObservableObject {
     /// for the restore button, `nil` for launch reconciliation and renewals (no event).
     private func updatePurchased(_ transaction: StoreTransaction, report: AnalyticsEvent?) async {
         let productId = transaction.productID
-        let unlockedFromThis: [String]
-        var isSubscription = false
-
-        switch productId {
-        case Self.productPortugal:        unlockedFromThis = ["portugal"]
-        case Self.productMexico:          unlockedFromThis = ["mexico"]
-        case Self.productIreland:         unlockedFromThis = ["ireland"]
-        case Self.productItaly:           unlockedFromThis = ["italy"]
-        case Self.productGermany:         unlockedFromThis = ["germany"]
-        case Self.productPoland:          unlockedFromThis = ["poland"]
-        case Self.productArgentina:       unlockedFromThis = ["argentina"]
-        case Self.productHungary:         unlockedFromThis = ["hungary"]
-        case Self.productUkAncestry:      unlockedFromThis = ["uk_ancestry"]
-        case Self.productAllCountries:
-            unlockedFromThis = Self.allPaidCountries
-        case Self.productEuropeBundle:
-            unlockedFromThis = Self.europeBundleCountries
-        case Self.productAmericasBundle:
-            unlockedFromThis = Self.americasBundleCountries
-        case Self.productAllAccessMonthly, Self.productAllAccessAnnual:
-            unlockedFromThis = []
-            isSubscription = true
-        default:
-            unlockedFromThis = []
-        }
+        let unlockedFromThis = Self.countriesBySKU[productId] ?? []
+        let isSubscription = productId == Self.productAllAccessMonthly || productId == Self.productAllAccessAnnual
 
         // Track owned SKU (non-consumables only).
         if !isSubscription {
@@ -424,7 +455,8 @@ final class PurchaseManager: ObservableObject {
             }
         }
 
-        unlockedFromThis.forEach { unlockedCountries.insert($0) }
+        // Rebuilt from what is owned, so a refunded pack locks its countries again.
+        unlockedCountries = Self.countries(for: ownedSKUs)
 
         // Subscription state evaluation.
         if isSubscription {
@@ -552,37 +584,16 @@ final class PurchaseManager: ObservableObject {
         try? await db.collection("users").document(uid).setData(payload, merge: true)
     }
 
-    func loadFromFirestore() async {
-        guard let uid = AuthService.shared.uid else { return }
-        let db = Firestore.firestore()
-        do {
-            let doc = try await db.collection("users").document(uid).getDocument()
-            guard let data = doc.data() else { return }
-
-            if let countries = data["unlockedCountries"] as? [String] {
-                unlockedCountries = Set(countries).union(["spain", "canada"])
-            }
-            if let skus = data["ownedSKUs"] as? [String] {
-                ownedSKUs = Set(skus)
-            }
-            if let subDict = data["subscriptionStatus"] as? [String: Any] {
-                subscriptionStatus = SubscriptionStatus.from(dictionary: subDict)
-            }
-            // Pre-freemium paid-install grandfathering, earned on another device.
-            // Grant-only: a `false`/absent field never revokes a local grant.
-            if data["legacyPaidInstall"] as? Bool == true, !isLegacyPaidInstall,
-               !LegacyEntitlementService.isSandboxInstall {
-                isLegacyPaidInstall = true
-                LegacyEntitlementService.rememberLegacyEntitlement()
-            }
-            // Referral / promo grant window. Never written back by syncToFirestore
-            // (that payload omits it), so a StoreKit reconcile can't shorten it.
-            if let ts = data["promoAccessUntil"] as? TimeInterval {
-                promoAccessUntil = Date(timeIntervalSince1970: ts)
-            }
-        } catch {
-            print("Error loading purchases: \(error)")
-        }
+    /// Loads the referral month the server granted to this account. It has no store receipt, so
+    /// without this it was lost on every restart. Store purchases are never read back from
+    /// Firestore: StoreKit is the truth, and a stale copy would bring refunded packs back.
+    private func loadPromoAccess(uid: String?) async {
+        promoAccessUntil = nil // also redraws gates that depend on the account's creation date
+        guard let uid,
+              let doc = try? await Firestore.firestore().collection("users").document(uid).getDocument(),
+              AuthService.shared.currentUser?.uid == uid,
+              let ts = doc.data()?["promoAccessUntil"] as? TimeInterval else { return }
+        applyPromoGrant(until: Date(timeIntervalSince1970: ts))
     }
 }
 

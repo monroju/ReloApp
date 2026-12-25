@@ -4983,16 +4983,6 @@
         }
       }
     },
-    "Mexico + Argentina (Spain & Canada are free)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "México + Argentina (España y Canadá son gratis)"
-          }
-        }
-      }
-    },
     "Mid-Range": {
       "localizations": {
         "es": {
@@ -5919,16 +5909,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Polaca"
-          }
-        }
-      }
-    },
-    "Portugal, Ireland, Italy, Germany, Poland, Hungary, UK Ancestry": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Portugal, Irlanda, Italia, Alemania, Polonia, Hungría, UK Ancestry"
           }
         }
       }
@@ -7051,26 +7031,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fuentes: regulaciones por país de la JIFE (INCB), agencias nacionales de medicamentos y el CDC Yellow Book. Solo informativo: confirma siempre con la aduana del destino y un médico antes de viajar con medicinas."
-          }
-        }
-      }
-    },
-    "Spain + Canada free, plus 9 more countries": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "España + Canadá gratis, más otros 9 países"
-          }
-        }
-      }
-    },
-    "Spain and Canada are free. Pick the plan that fits — subscribe for everything, pay once for lifetime, grab a region bundle, or unlock a single country.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "España y Canadá son gratis. Elige el plan que te sirva: suscríbete para todo, paga una sola vez de por vida, toma un paquete regional o desbloquea un solo país."
           }
         }
       }
@@ -11080,6 +11040,156 @@
                 "stringUnit": {
                   "state": "translated",
                   "value": "Vence en %lld días. Toca para ver los detalles."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Your Spain Move Plan": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu plan de mudanza a España"
+          }
+        }
+      }
+    },
+    "Documents, application, arrival and residency steps, with official links": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasos de documentos, solicitud, llegada y residencia, con enlaces oficiales"
+          }
+        }
+      }
+    },
+    "One payment. No subscription.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un solo pago. Sin suscripción."
+          }
+        }
+      }
+    },
+    "More options": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más opciones"
+          }
+        }
+      }
+    },
+    "Pay once for one country, or get every country with All Access.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paga una vez por un país o accede a todos con All Access."
+          }
+        }
+      }
+    },
+    "Full plans for every country in the app": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planes completos de todos los países de la app"
+          }
+        }
+      }
+    },
+    "Spain, Portugal, Ireland, Italy, Germany, Poland, Hungary, UK Ancestry": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "España, Portugal, Irlanda, Italia, Alemania, Polonia, Hungría, UK Ancestry"
+          }
+        }
+      }
+    },
+    "Mexico + Argentina": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "México + Argentina"
+          }
+        }
+      }
+    },
+    "Research is free. The %@ pack opens documents, application, arrival and residency.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La investigación es gratis. El paquete de %@ abre documentos, solicitud, llegada y residencia."
+          }
+        }
+      }
+    },
+    "See the full plan": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver el plan completo"
+          }
+        }
+      }
+    },
+    "Part of the full plan": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parte del plan completo"
+          }
+        }
+      }
+    },
+    "%lld more steps in your plan": {
+      "localizations": {
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld paso más en tu plan"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld pasos más en tu plan"
+                }
+              }
+            }
+          }
+        },
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more step in your plan"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld more steps in your plan"
                 }
               }
             }

@@ -57,7 +57,7 @@ struct GoThereTopBar: ViewModifier {
                     .preferredColorScheme(themeVM.colorScheme)
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView(source: "top_bar")
+                PaywallView(source: "top_bar", countryId: countrySelection.current)
                     .environmentObject(purchaseManager)
             }
             .sheet(item: $lockedCountry) { c in

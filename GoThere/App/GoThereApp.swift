@@ -20,6 +20,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         Analytics.registerSuperProperties()
         InstallAttribution.resolveOnce()
         PushNotificationService.shared.configureOnLaunch()
+        // Must run before the trial bootstrap: it reads the marker that call writes.
+        MovePack.bootstrap()
         FirstWeekTrialService.bootstrap()
         return true
     }
