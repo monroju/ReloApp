@@ -74,6 +74,12 @@ struct SettledView: View {
                 Section("Renewal pack") { RenewalPackView(profile: p, timeline: tl, paid: paid, openPaywall: openPaywall) }
                 Section("Tax calendar") { ForEach(tax) { d in deadlineRow(d).id(d.rule.id) } }
                 Section("Days in Spain") { DaysTrackerView(profile: p, paid: paid, openPaywall: openPaywall) }
+                if let rules = store.rules, let period = SettledEngine.reviewPeriod(.today()),
+                   !SettledEngine.reviewQuestions(rules, p, season: String(period.suffix(2))).isEmpty {
+                    Section("Quarterly check-up") {
+                        ReviewView(profile: p, rules: rules, period: period, paid: paid, openPaywall: openPaywall)
+                    }
+                }
                 Section { LocalistaCard(placement: "settled") }
                 Section {
                     Button("Leave Settled mode", role: .destructive) { store.clear() }
@@ -146,24 +152,38 @@ struct SettledView: View {
     }
 }
 
-/// First live partner for this rule, inside its CTA window. Hidden when none is live in the app feed.
+/// Help (gestor/tax) CTA, then health insurance CTA, for one deadline. Each hides itself when not live.
 struct PartnerCtaButton: View {
     let deadline: SettledDeadline
     let label: LocalizedStringKey
     let placement: String
+
+    var body: some View {
+        PartnerCtaSingle(deadline: deadline, cta: deadline.rule.partnerCta, label: label, placement: placement, kind: "help")
+        PartnerCtaSingle(deadline: deadline, cta: deadline.rule.insuranceCta, label: "Compare health insurance", placement: placement, kind: "insurance")
+    }
+}
+
+/// First live partner for one CTA, inside its window. Hidden when none is live in the app feed.
+private struct PartnerCtaSingle: View {
+    let deadline: SettledDeadline
+    let cta: SettledPartnerCta?
+    let label: LocalizedStringKey
+    let placement: String
+    let kind: String
     @ObservedObject private var partners = PartnerLinks.shared
 
     var body: some View {
-        if let cta = deadline.rule.partnerCta,
-           cta.showFromDaysBefore == 0 || (deadline.daysUntil ?? 0) <= cta.showFromDaysBefore,
-           let hit = cta.partnerIds.lazy.compactMap({ id in partners.url(forPartnerId: id, countryId: countryId).map { (id, $0) } }).first {
+        if let hit = SettledPartnerCta.pick(cta, daysUntil: deadline.daysUntil, urlFor: { partners.url(forPartnerId: $0, countryId: countryId) }) {
+            let props: [String: Any] = ["partner": hit.0, "rule_id": deadline.rule.id, "placement": placement, "kind": kind]
             VStack(alignment: .leading, spacing: 2) {
                 Button(label) {
-                    Analytics.log(.partnerCtaClicked, properties: ["partner": hit.0, "rule_id": deadline.rule.id, "placement": placement, "is_partner": true])
+                    Analytics.log(.partnerCtaClicked, properties: props.merging(["is_partner": true]) { $1 })
                     UIApplication.shared.open(hit.1)
                 }.buttonStyle(.borderedProminent)
                 Text("Partner link: GoThere may earn a commission at no extra cost to you.").font(.caption2).foregroundStyle(.secondary)
             }
+            .onAppear { Analytics.log(.partnerCtaShown, properties: props) }
         }
     }
 }
@@ -174,15 +194,32 @@ struct RenewalPackView: View {
     let paid: Bool
     let openPaywall: (String) -> Void
     @State private var added = false
+    @ObservedObject private var store = SettledStore.shared
 
     private var renewal: SettledDeadline? { timeline.first { $0.rule.id.hasPrefix("es_permit_renewal_") } }
 
     var body: some View {
         Group {
             if let renewal {
+                FundsLineView(profile: profile, funds: store.rules?.funds[profile.permitType])
                 if paid {
                     Text("What you need for your renewal. Add it to your task list to tick things off.").font(.footnote)
-                    ForEach(renewal.rule.checklist, id: \.self) { Text("• \($0)") }
+                    let r = SettledEngine.readiness(renewal.rule.id, renewal.rule.checklist, ticked: store.readyKeys)
+                    Text("\(r.ready) of \(r.total) ready").font(.subheadline.bold())
+                    ProgressView(value: r.total == 0 ? 0 : Double(r.ready), total: Double(max(r.total, 1)))
+                    ForEach(renewal.rule.checklist, id: \.self) { item in
+                        let key = SettledEngine.readinessKey(renewal.rule.id, item)
+                        let on = store.readyKeys.contains(key)
+                        Button {
+                            store.setReady(key, !on)
+                            if !on {
+                                let n = SettledEngine.readiness(renewal.rule.id, renewal.rule.checklist, ticked: store.readyKeys)
+                                Analytics.log(.renewalItemReady, properties: ["permit_type": profile.permitType.rawValue, "ready": n.ready, "total": n.total])
+                            }
+                        } label: {
+                            Label(item, systemImage: on ? "checkmark.square.fill" : "square")
+                        }.buttonStyle(.plain)
+                    }
                     Button(added ? "Added to your tasks" : "Add to my tasks") { addTasks(renewal) }.disabled(added)
                     PartnerCtaButton(deadline: renewal, label: "Get help with your renewal", placement: "renewal_pack")
                 } else {
@@ -206,6 +243,115 @@ struct RenewalPackView: View {
         }
         Task {
             do { try await TaskRepository.shared.insertTasks(tasks); added = true } catch { }
+        }
+    }
+}
+
+/// Quarterly check-up (Q1 / Q4). Twin of Android ReviewSection. Free shows the 3 most urgent gaps;
+/// paid shows every gap and can add them to tasks. Answers stay on the device.
+struct ReviewView: View {
+    let profile: SettledProfile
+    let rules: SettledRules
+    let period: String
+    let paid: Bool
+    let openPaywall: (String) -> Void
+    @ObservedObject private var store = SettledStore.shared
+    @State private var added = false
+
+    private var season: String { String(period.suffix(2)) }
+    private var questions: [SettledReviewQuestion] { SettledEngine.reviewQuestions(rules, profile, season: season) }
+
+    var body: some View {
+        let answers = store.reviewAnswers(period)
+        let result = SettledEngine.reviewResult(questions, answers: answers)
+        Text("A few quick questions to catch problems before they become deadlines. Your answers stay on this phone.").font(.footnote)
+        ForEach(questions) { q in
+            VStack(alignment: .leading, spacing: 6) {
+                Text(q.text)
+                Picker(q.text, selection: Binding(
+                    get: { answers[q.id] },
+                    set: { v in if let v { answer(q.id, v) } })) {
+                    Text("Yes").tag(Bool?.some(true)); Text("No").tag(Bool?.some(false))
+                }
+                .pickerStyle(.segmented).labelsHidden()
+            }
+        }
+        if result.complete {
+            Text("\(result.yes) of \(result.total) in order").font(.subheadline.bold())
+            ProgressView(value: Double(result.scorePct), total: 100)
+            if result.gaps.isEmpty {
+                Text("All in order. See you next quarter.")
+            } else {
+                Text("To sort out").font(.subheadline.bold())
+                let shown = paid ? result.gaps : Array(result.gaps.prefix(3))
+                ForEach(shown) { q in
+                    HStack {
+                        Text("• \(q.task)")
+                        Spacer()
+                        if let r = SettledEngine.reviewRule(rules, profile, q), let u = URL(string: r.sourceUrl) {
+                            Link("Official source", destination: u).font(.footnote)
+                        }
+                    }
+                }
+                if !paid, result.gaps.count > shown.count {
+                    Button { openPaywall("settled_review") } label: {
+                        Label("\(result.gaps.count - shown.count) more with GoThere Settled", systemImage: "lock.fill")
+                    }
+                } else if paid {
+                    Button(added ? "Added to your tasks" : "Add to my tasks") { addTasks(result.gaps) }.disabled(added)
+                }
+            }
+        }
+    }
+
+    private func answer(_ id: String, _ yes: Bool) {
+        store.setReviewAnswer(period, id: id, yes: yes)
+        let r = SettledEngine.reviewResult(questions, answers: store.reviewAnswers(period))
+        if r.complete, store.markReviewLogged(period) {
+            Analytics.log(.reviewCompleted, properties: ["season": season, "score": r.scorePct, "gaps": r.gaps.count, "locked": !paid])
+        }
+    }
+
+    private func addTasks(_ gaps: [SettledReviewQuestion]) {
+        let today = SDay.today()
+        let quarterEnd = SDay(year: today.year, month: season == "Q1" ? 3 : 12, day: 31)
+        let tasks = gaps.map { q in
+            TaskItem(title: q.task, category: "Phase 5: Residency Follow-up", dueAt: quarterEnd.date, countryId: countryId,
+                     links: SettledEngine.reviewRule(rules, profile, q).map { [AppLink(label: "Source", url: $0.sourceUrl)] } ?? [])
+        }
+        Task {
+            do { try await TaskRepository.shared.insertTasks(tasks); added = true } catch { }
+        }
+    }
+}
+
+/// Money the NLV / DNV renewal asks for, for this household. Free. Hidden for other permits.
+struct FundsLineView: View {
+    let profile: SettledProfile
+    let funds: SettledFundsRule?
+
+    private func eur(_ v: Double, _ decimals: Int) -> String {
+        v.formatted(.currency(code: "EUR").precision(.fractionLength(decimals)))
+    }
+
+    var body: some View {
+        if let f = funds {
+            let family = profile.familyMembers ?? 0
+            let need = SettledEngine.fundsNeeded(f, familyMembers: family)
+            let d = (need.annualEur.truncatingRemainder(dividingBy: 1) == 0 && need.monthlyEur.truncatingRemainder(dividingBy: 1) == 0) ? 0 : 2
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Money you need to show").font(.subheadline.bold())
+                if need.basis == "annual" {
+                    Text("At least \(eur(need.annualEur, d)) a year for you and \(family) family members.")
+                } else {
+                    Text("At least \(eur(need.monthlyEur, d)) a month (\(eur(need.annualEur, d)) a year) for you and \(family) family members.")
+                }
+                if need.disputed {
+                    Text("The rule is a percentage of the minimum wage. Offices differ on whether they check it per month or per year, so ask yours before you apply.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                if let url = URL(string: f.sourceUrl) { Link("Official source", destination: url).font(.footnote) }
+            }
         }
     }
 }
@@ -331,6 +477,9 @@ struct SettledProfileForm: View {
     @State private var age: AgeBracket = .UNDER_65
     @State private var usTax = true
     @State private var beckham = false
+    @State private var fnmtExpiry: Date?
+    @State private var fnmtKind: FnmtKind = .UNKNOWN
+    @State private var family = 0
     @State private var loaded = false
 
     init(initial: SettledProfile?, onSaved: @escaping (SettledProfile) -> Void, onCancel: @escaping () -> Void) {
@@ -370,6 +519,21 @@ struct SettledProfileForm: View {
                 }
                 Toggle("I file US taxes (US citizen or green card)", isOn: $usTax)
                 if permit == .DNV { Toggle("I'm on the Beckham regime", isOn: $beckham) }
+                Picker("Family members moving with you", selection: $family) {
+                    Text("None").tag(0); Text("1").tag(1); Text("2").tag(2); Text("3").tag(3); Text("4 or more").tag(4)
+                }
+            }
+            Section {
+                OptionalDate(label: "Digital certificate (FNMT) expiry date", value: $fnmtExpiry)
+                if fnmtExpiry != nil {
+                    Picker("Certificate type", selection: $fnmtKind) {
+                        Text("RSA").tag(FnmtKind.RSA); Text("ECC").tag(FnmtKind.ECC); Text("Not sure").tag(FnmtKind.UNKNOWN)
+                    }
+                }
+            } header: {
+                Text("Digital certificate")
+            } footer: {
+                Text("Your browser shows the type in the certificate details. Certificates issued before 2026 are RSA. Kept on this phone only.")
             }
             Section {
                 Button(initial == nil ? "Save and switch to Settled mode" : "Save") {
@@ -377,7 +541,9 @@ struct SettledProfileForm: View {
                         permitType: permit, permitIssue: issue.map { SDay($0) }, permitExpiry: expiry.map { SDay($0) },
                         arrival: SDay(arrival), padron: padron.map { SDay($0) }, socialSecurity: ss.map { SDay($0) },
                         nationality: nat, licenceCountry: lic, ageBracket: age, usTaxpayer: usTax,
-                        beckham: beckham && permit == .DNV))
+                        beckham: beckham && permit == .DNV,
+                        fnmtExpiry: fnmtExpiry.map { SDay($0) }, fnmtKind: fnmtExpiry == nil ? nil : fnmtKind,
+                        familyMembers: family))
                 }.buttonStyle(.borderedProminent)
                 if initial != nil { Button("Cancel", action: onCancel) }
             } footer: {
@@ -391,6 +557,7 @@ struct SettledProfileForm: View {
             permit = p.permitType; arrival = p.arrival.localDate; issue = p.permitIssue?.localDate; expiry = p.permitExpiry?.localDate
             padron = p.padron?.localDate; ss = p.socialSecurity?.localDate; nat = p.nationality; lic = p.licenceCountry
             age = p.ageBracket; usTax = p.usTaxpayer; beckham = p.beckham
+            fnmtExpiry = p.fnmtExpiry?.localDate; fnmtKind = p.fnmtKind ?? .UNKNOWN; family = min(p.familyMembers ?? 0, 4)
         }
     }
 }

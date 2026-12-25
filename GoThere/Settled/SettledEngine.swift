@@ -59,7 +59,9 @@ enum Nationality: String, Codable, CaseIterable { case US, UK, OTHER }
 enum LicenceCountry: String, Codable, CaseIterable { case US, UK, EU, OTHER, NONE }
 enum AgeBracket: String, Codable, CaseIterable { case UNDER_65, AGE_65_PLUS }
 enum SettledTier: String, Codable { case FREE, PAID }
-enum SettledCategory: String, Codable { case RESIDENCY, PADRON, DRIVING, HEALTHCARE, CITIZENSHIP, TAX_ES, TAX_US }
+enum SettledCategory: String, Codable { case RESIDENCY, PADRON, DRIVING, HEALTHCARE, CITIZENSHIP, TAX_ES, TAX_US, DIGITAL_ID }
+/// FNMT certificate key type. FNMT limits RSA certificates to the date in the rule (not_after).
+enum FnmtKind: String, Codable, CaseIterable { case RSA, ECC, UNKNOWN }
 
 struct SettledProfile: Codable, Equatable {
     var country: String = "ES"
@@ -74,10 +76,16 @@ struct SettledProfile: Codable, Equatable {
     var ageBracket: AgeBracket = .UNDER_65
     var usTaxpayer: Bool = false
     var beckham: Bool = false
+    /// FNMT digital certificate. Optional so older saved profiles decode. Device only, never in the bridge doc.
+    var fnmtExpiry: SDay? = nil
+    var fnmtKind: FnmtKind? = nil
+    /// Family members moving with the applicant (funds check). Optional so older profiles decode. Device only.
+    var familyMembers: Int? = nil
 }
 
 enum SettledTrigger: Equatable {
-    case anchor(anchor: String, years: Int, months: Int, days: Int, repeatMonths: Int, alignYearEnd: Bool)
+    /// notAfter caps the anchor date itself (FNMT limits RSA certificates to 2028-12-31).
+    case anchor(anchor: String, years: Int, months: Int, days: Int, repeatMonths: Int, alignYearEnd: Bool, notAfter: SDay? = nil)
     case annual(month: Int, day: Int)
     case info
 }
@@ -90,9 +98,22 @@ struct SettledAppliesTo: Equatable {
     var usTaxpayer: Bool?
     var beckham: Bool?
     var requiresAnchors: Set<String> = []
+    var fnmtKinds: Set<FnmtKind>? = nil
 }
 
-struct SettledPartnerCta: Equatable { let partnerIds: [String]; let showFromDaysBefore: Int }
+struct SettledPartnerCta: Equatable {
+    let partnerIds: [String]
+    let showFromDaysBefore: Int
+
+    /// Partner to show: nil outside the window or when no listed partner is live ([urlFor] returns nil).
+    static func pick(_ cta: SettledPartnerCta?, daysUntil: Int?, urlFor: (String) -> URL?) -> (String, URL)? {
+        guard let cta else { return nil }
+        let inWindow = daysUntil == nil || cta.showFromDaysBefore == 0 || daysUntil! <= cta.showFromDaysBefore
+        guard inWindow else { return nil }
+        for id in cta.partnerIds { if let url = urlFor(id) { return (id, url) } }
+        return nil
+    }
+}
 
 struct SettledRule: Identifiable, Equatable {
     let id: String
@@ -112,6 +133,8 @@ struct SettledRule: Identifiable, Equatable {
     let disputed: Bool
     let variesByRegion: Bool
     let partnerCta: SettledPartnerCta?
+    /// Health insurance partners, shown next to residency renewals.
+    var insuranceCta: SettledPartnerCta? = nil
     let action: String?
 }
 
@@ -131,7 +154,43 @@ struct SettledRules {
     let tracker: SettledTrackerConfig
     let rules: [SettledRule]
     let skus: [String: String]
+    var funds: [PermitType: SettledFundsRule] = [:]
+    var review: [SettledReviewQuestion] = []
 }
+
+/// Money a permit asks for (rules file `funds` block). Twin of Android FundsRule.
+struct SettledFundsRule: Equatable {
+    let index: String
+    let indexMonthlyEur: Double
+    let indexAnnualEur: Double
+    let applicantPct: Int
+    let firstFamilyPct: Int
+    let otherFamilyPct: Int
+    let basis: String
+    let sourceUrl: String
+    let lastVerified: SDay
+    let disputed: Bool
+}
+
+/// One quarterly check-up question (rules `review` block). Twin of Android ReviewQuestion.
+struct SettledReviewQuestion: Equatable, Identifiable {
+    let id: String
+    let ruleIds: [String]
+    let seasons: Set<String>
+    let priority: Int
+    let text: String
+    /// Short action shown for a "no" answer and used as the task title.
+    let task: String
+}
+
+struct SettledReviewResult: Equatable {
+    let yes: Int, answered: Int, total: Int
+    let gaps: [SettledReviewQuestion]
+    var complete: Bool { total > 0 && answered == total }
+    var scorePct: Int { total == 0 ? 0 : yes * 100 / total }
+}
+
+struct SettledFundsNeeded: Equatable { let monthlyEur: Double; let annualEur: Double; let basis: String; let disputed: Bool }
 
 struct SettledDeadline: Identifiable {
     let rule: SettledRule
@@ -154,6 +213,7 @@ enum SettledEngine {
         if let d = p.permitExpiry { out["permit_expiry"] = d }
         if let d = p.padron { out["padron"] = d }
         if let d = p.socialSecurity { out["social_security"] = d }
+        if let d = p.fnmtExpiry { out["fnmt_expiry"] = d }
         // Licence clock runs from becoming a resident; earliest known date so the reminder is never late.
         out["residency_start"] = [p.arrival, p.permitIssue].compactMap { $0 }.min()!
         return out
@@ -168,6 +228,7 @@ enum SettledEngine {
         if let s = a.ageBrackets, !s.contains(p.ageBracket) { return false }
         if let b = a.usTaxpayer, b != p.usTaxpayer { return false }
         if let b = a.beckham, b != p.beckham { return false }
+        if let s = a.fnmtKinds, !s.contains(p.fnmtKind ?? .UNKNOWN) { return false }
         if !a.requiresAnchors.isSubset(of: Set(anchors.keys)) { return false }
         return true
     }
@@ -180,8 +241,9 @@ enum SettledEngine {
             let this = SDay(year: today.year, month: month, day: min(day, SDay.daysIn(today.year, month)))
             if this >= today { return this }
             return SDay(year: today.year + 1, month: month, day: min(day, SDay.daysIn(today.year + 1, month)))
-        case let .anchor(anchor, years, months, days, repeatMonths, alignYearEnd):
-            guard let base = anchors[anchor] else { return nil }
+        case let .anchor(anchor, years, months, days, repeatMonths, alignYearEnd, notAfter):
+            guard let raw = anchors[anchor] else { return nil }
+            let base = notAfter.map { min(raw, $0) } ?? raw
             func occurrence(_ k: Int) -> SDay {
                 var d = base.plusMonths(years * 12 + months + k * repeatMonths).plusDays(days)
                 if alignYearEnd { d = SDay(year: d.year, month: 12, day: 31) }
@@ -219,6 +281,75 @@ enum SettledEngine {
             }
     }
 
+    /// Funds a permit asks for, for the applicant plus `familyMembers` people.
+    static func fundsNeeded(_ f: SettledFundsRule, familyMembers: Int) -> SettledFundsNeeded {
+        let n = max(familyMembers, 0)
+        let pct = Double(f.applicantPct + (n >= 1 ? f.firstFamilyPct : 0) + max(n - 1, 0) * f.otherFamilyPct)
+        if f.basis == "annual" {
+            let annual = f.indexAnnualEur * pct / 100
+            return SettledFundsNeeded(monthlyEur: annual / 12, annualEur: annual, basis: f.basis, disputed: f.disputed)
+        }
+        let monthly = f.indexMonthlyEur * pct / 100
+        return SettledFundsNeeded(monthlyEur: monthly, annualEur: monthly * 12, basis: f.basis, disputed: f.disputed)
+    }
+
+    /// Java/Kotlin String.hashCode over UTF-16 units. Stable across launches, unlike Swift hashValue.
+    static func stableHash(_ s: String) -> Int32 {
+        var h: Int32 = 0
+        for u in s.utf16 { h = h &* 31 &+ Int32(u) }
+        return h
+    }
+
+    /// Stable key for one checklist item: a reworded item starts unticked again. Same value as Android.
+    static func readinessKey(_ ruleId: String, _ item: String) -> String {
+        "\(ruleId)|\(stableHash(item.trimmingCharacters(in: .whitespacesAndNewlines)))"
+    }
+
+    static func readiness(_ ruleId: String, _ checklist: [String], ticked: Set<String>) -> (ready: Int, total: Int) {
+        (checklist.filter { ticked.contains(readinessKey(ruleId, $0)) }.count, checklist.count)
+    }
+
+    /// "Q1" (January to March) or "Q4" (October to December); nil outside check-up season.
+    static func reviewSeason(_ today: SDay) -> String? {
+        switch today.month {
+        case 1...3: return "Q1"
+        case 10...12: return "Q4"
+        default: return nil
+        }
+    }
+
+    /// Storage key for one check-up, e.g. "2026-Q4".
+    static func reviewPeriod(_ today: SDay) -> String? { reviewSeason(today).map { "\(today.year)-\($0)" } }
+
+    /// Questions for this profile and season, most urgent first.
+    static func reviewQuestions(_ rules: SettledRules, _ p: SettledProfile, season: String) -> [SettledReviewQuestion] {
+        let a = anchors(p)
+        let byId = Dictionary(rules.rules.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        return rules.review
+            .filter { q in q.seasons.contains(season) && q.ruleIds.contains { id in byId[id].map { applies($0, p, anchors: a) } ?? false } }
+            .sorted { ($0.priority, $0.id) < ($1.priority, $1.id) }
+    }
+
+    /// First rule behind a question that applies to the profile (its source is the question's source).
+    static func reviewRule(_ rules: SettledRules, _ p: SettledProfile, _ q: SettledReviewQuestion) -> SettledRule? {
+        let a = anchors(p)
+        for id in q.ruleIds {
+            if let r = rules.rules.first(where: { $0.id == id }), applies(r, p, anchors: a) { return r }
+        }
+        return nil
+    }
+
+    static func reviewResult(_ questions: [SettledReviewQuestion], answers: [String: Bool]) -> SettledReviewResult {
+        let answered = questions.filter { answers[$0.id] != nil }
+        return SettledReviewResult(yes: answered.filter { answers[$0.id] == true }.count, answered: answered.count,
+                                   total: questions.count, gaps: questions.filter { answers[$0.id] == false })
+    }
+
+    /// Rows that may go to the Localista bridge doc: Digital ID rows stay on the device.
+    static func bridgeRows(_ timeline: [SettledDeadline]) -> [SettledDeadline] {
+        timeline.filter { $0.rule.category != .DIGITAL_ID }
+    }
+
     static func nextDeadlines(_ timeline: [SettledDeadline], n: Int = 3) -> [SettledDeadline] {
         Array(timeline.filter { $0.date != nil && !$0.isPast }.prefix(n))
     }
@@ -254,7 +385,29 @@ enum SettledEngine {
             generalAbsenceLimitDays: try int("general_absence_limit_days"), warnTotalAbsenceDays: try int("warn_total_absence_days"))
         let skus = o["skus"] as? [String: String] ?? [:]
         let rules = try (o["rules"] as? [[String: Any]] ?? []).map { try parseRule($0, country, es: es) }
-        return SettledRules(version: o["version"] as? Int ?? 1, country: country, values: values, tracker: tracker, rules: rules, skus: skus)
+        var funds: [PermitType: SettledFundsRule] = [:]
+        for (k, v) in o["funds"] as? [String: Any] ?? [:] where !k.hasPrefix("_") {
+            guard let type = PermitType(rawValue: k), let x = v as? [String: Any],
+                  let index = x["index"] as? String,
+                  let monthly = (x["index_monthly_eur"] as? NSNumber)?.doubleValue,
+                  let annual = (x["index_annual_eur"] as? NSNumber)?.doubleValue,
+                  let ap = x["applicant_pct"] as? Int, let fp = x["first_family_pct"] as? Int, let op = x["other_family_pct"] as? Int,
+                  let basis = x["basis"] as? String, let src = x["source_url"] as? String,
+                  let verified = (x["last_verified"] as? String).flatMap(SDay.init(iso:)) else { throw ParseError.bad("funds \(k)") }
+            funds[type] = SettledFundsRule(index: index, indexMonthlyEur: monthly, indexAnnualEur: annual, applicantPct: ap,
+                                           firstFamilyPct: fp, otherFamilyPct: op, basis: basis, sourceUrl: src,
+                                           lastVerified: verified, disputed: x["disputed"] as? Bool ?? false)
+        }
+        let review = try (o["review"] as? [[String: Any]] ?? []).map { q -> SettledReviewQuestion in
+            let tr = es ? q["es"] as? [String: Any] : nil
+            guard let id = q["id"] as? String, let ruleIds = q["rule_ids"] as? [String], let seasons = q["seasons"] as? [String],
+                  let priority = q["priority"] as? Int, let text = q["text"] as? String, let task = q["task"] as? String
+            else { throw ParseError.bad("review") }
+            return SettledReviewQuestion(id: id, ruleIds: ruleIds, seasons: Set(seasons), priority: priority,
+                                         text: (tr?["text"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? text,
+                                         task: (tr?["task"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? task)
+        }
+        return SettledRules(version: o["version"] as? Int ?? 1, country: country, values: values, tracker: tracker, rules: rules, skus: skus, funds: funds, review: review)
     }
 
     private static func parseRule(_ r: [String: Any], _ defaultCountry: String, es: Bool = false) throws -> SettledRule {
@@ -267,7 +420,8 @@ enum SettledEngine {
             guard let anchor = tr["anchor"] as? String else { throw ParseError.bad("\(id) anchor") }
             trigger = .anchor(anchor: anchor, years: tr["years"] as? Int ?? 0, months: tr["months"] as? Int ?? 0,
                               days: tr["days"] as? Int ?? 0, repeatMonths: tr["repeat_months"] as? Int ?? 0,
-                              alignYearEnd: tr["align_year_end"] as? Bool ?? false)
+                              alignYearEnd: tr["align_year_end"] as? Bool ?? false,
+                              notAfter: (tr["not_after"] as? String).flatMap(SDay.init(iso:)))
         case "annual":
             guard let m = tr["month"] as? Int, let d = tr["day"] as? Int else { throw ParseError.bad("\(id) annual") }
             trigger = .annual(month: m, day: d)
@@ -288,17 +442,19 @@ enum SettledEngine {
             ageBrackets: try set("age_brackets", AgeBracket.self),
             usTaxpayer: a["us_taxpayer"] as? Bool,
             beckham: a["beckham"] as? Bool,
-            requiresAnchors: Set(a["requires_anchors"] as? [String] ?? []))
+            requiresAnchors: Set(a["requires_anchors"] as? [String] ?? []),
+            fnmtKinds: try set("fnmt_kinds", FnmtKind.self))
         guard let cat = (r["category"] as? String).flatMap(SettledCategory.init(rawValue:)),
               let tier = (r["tier"] as? String).flatMap(SettledTier.init(rawValue:)),
               let title = (t?["title"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) ?? r["title"] as? String,
               let explanation = (t?["explanation"] as? String).flatMap({ $0.isEmpty ? nil : $0 }) ?? r["explanation"] as? String,
               let source = r["source_url"] as? String,
               let verified = (r["last_verified"] as? String).flatMap(SDay.init(iso:)) else { throw ParseError.bad("\(id) fields") }
-        let cta = (r["partner_cta"] as? [String: Any]).flatMap { c -> SettledPartnerCta? in
+        func ctaOf(_ key: String) -> SettledPartnerCta? { (r[key] as? [String: Any]).flatMap { c -> SettledPartnerCta? in
             guard let ids = c["partner_ids"] as? [String], let from = c["show_from_days_before"] as? Int else { return nil }
             return SettledPartnerCta(partnerIds: ids, showFromDaysBefore: from)
-        }
+        } }
+        let cta = ctaOf("partner_cta")
         let secondary = (r["secondary_url"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         let action = (r["action"] as? String).flatMap { $0.isEmpty ? nil : $0 }
         return SettledRule(
@@ -307,7 +463,7 @@ enum SettledEngine {
             tier: tier, title: title, explanation: explanation, checklist: t?["checklist"] as? [String] ?? r["checklist"] as? [String] ?? [],
             sourceUrl: source, secondaryUrl: secondary, lastVerified: verified,
             disputed: r["disputed"] as? Bool ?? false, variesByRegion: r["varies_by_region"] as? Bool ?? false,
-            partnerCta: cta, action: action)
+            partnerCta: cta, insuranceCta: ctaOf("insurance_cta"), action: action)
     }
 }
 

@@ -27,6 +27,71 @@
     "residency_pass": "com.gothere.residency_pass",
     "bundle_settled_localista": "com.gothere.bundle_settled_localista"
   },
+  "funds": {
+    "_comment": "Amount = index x (applicant_pct + first_family_pct for the first family member + other_family_pct for each further one) / 100. basis = what the source states (per month or per year).",
+    "NLV": {
+      "index": "IPREM",
+      "index_monthly_eur": 600,
+      "index_annual_eur": 7200,
+      "applicant_pct": 400,
+      "first_family_pct": 100,
+      "other_family_pct": 100,
+      "basis": "monthly",
+      "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
+      "last_verified": "2026-12-21",
+      "disputed": false
+    },
+    "DNV": {
+      "index": "SMI",
+      "index_monthly_eur": 1221,
+      "index_annual_eur": 17094,
+      "applicant_pct": 200,
+      "first_family_pct": 75,
+      "other_family_pct": 25,
+      "basis": "annual",
+      "source_url": "https://www.exteriores.gob.es/Consulados/estambul/es/Comunicacion/Noticias/Paginas/Articulos/Requisitos-Visado-Teletrabajo.aspx",
+      "last_verified": "2026-12-21",
+      "disputed": true
+    }
+  },
+  "review": [
+    { "id": "rv_health_cover", "rule_ids": ["es_permit_renewal_nlv", "es_permit_renewal_dnv"], "seasons": ["Q1", "Q4"], "priority": 1,
+      "task": "Check your health cover has no gaps",
+      "text": "Is your health cover (private insurance, or Social Security for digital nomads) active with no gaps?",
+      "es": { "task": "Comprueba que tu cobertura sanitaria no tiene interrupciones", "text": "¿Tu cobertura sanitaria (seguro privado, o Seguridad Social para nómadas digitales) está activa y sin interrupciones?" } },
+    { "id": "rv_funds", "rule_ids": ["es_permit_renewal_nlv", "es_permit_renewal_dnv"], "seasons": ["Q1", "Q4"], "priority": 2,
+      "task": "Get bank statements for your renewal",
+      "text": "Do you have bank statements showing the money or income your next renewal asks for?",
+      "es": { "task": "Consigue extractos bancarios para tu renovación", "text": "¿Tienes extractos bancarios que acrediten el dinero o los ingresos que pide tu próxima renovación?" } },
+    { "id": "rv_days", "rule_ids": ["es_tax_residency_183"], "seasons": ["Q4"], "priority": 2,
+      "task": "Count your days in Spain this year",
+      "text": "Have you counted how many days you spent in Spain this year?",
+      "es": { "task": "Cuenta tus días en España este año", "text": "¿Has contado cuántos días has pasado en España este año?" } },
+    { "id": "rv_renta_docs", "rule_ids": ["es_modelo_100"], "seasons": ["Q1"], "priority": 2,
+      "task": "Gather income documents for the Renta",
+      "text": "Have you gathered your income documents for the Spanish tax return (Renta)?",
+      "es": { "task": "Reúne los documentos de ingresos para la Renta", "text": "¿Has reunido los documentos de ingresos para la declaración de la Renta?" } },
+    { "id": "rv_assets_abroad", "rule_ids": ["es_modelo_720"], "seasons": ["Q1", "Q4"], "priority": 3,
+      "task": "Note the 31 December value of assets abroad",
+      "text": "Do you know the value of your accounts and assets outside Spain on 31 December?",
+      "es": { "task": "Anota el valor a 31 de diciembre de tus bienes fuera", "text": "¿Sabes el valor de tus cuentas y bienes fuera de España a 31 de diciembre?" } },
+    { "id": "rv_fbar_balances", "rule_ids": ["us_fbar"], "seasons": ["Q1", "Q4"], "priority": 3,
+      "task": "List the highest balance of each non-US account",
+      "text": "Have you listed the highest balance of each account outside the US this year?",
+      "es": { "task": "Anota el saldo máximo de cada cuenta fuera de EE. UU.", "text": "¿Has anotado el saldo máximo de cada cuenta fuera de EE. UU. este año?" } },
+    { "id": "rv_padron", "rule_ids": ["es_padron_renewal"], "seasons": ["Q1", "Q4"], "priority": 3,
+      "task": "Update your padrón registration",
+      "text": "Is your padrón registration up to date at your current address?",
+      "es": { "task": "Actualiza tu empadronamiento", "text": "¿Tu empadronamiento está al día en tu dirección actual?" } },
+    { "id": "rv_digital_id", "rule_ids": ["es_fnmt_renewal_rsa", "es_fnmt_renewal"], "seasons": ["Q1", "Q4"], "priority": 4,
+      "task": "Get a working digital certificate or Cl@ve",
+      "text": "Do you have a working digital certificate (FNMT) or Cl@ve to file and sign online?",
+      "es": { "task": "Consigue un certificado digital o Cl@ve que funcione", "text": "¿Tienes un certificado digital (FNMT) o Cl@ve que funcione para presentar y firmar en línea?" } },
+    { "id": "rv_licence", "rule_ids": ["es_licence_us", "es_licence_uk", "es_licence_other"], "seasons": ["Q1", "Q4"], "priority": 4,
+      "task": "Check your driving licence is valid in Spain",
+      "text": "If you drive in Spain, is your licence valid here (exchanged, or still within the allowed time)?",
+      "es": { "task": "Comprueba que tu permiso de conducir es válido en España", "text": "Si conduces en España, ¿tu permiso es válido aquí (canjeado o aún dentro del plazo permitido)?" } }
+  ],
   "rules": [
     {
       "id": "es_permit_renewal_nlv",
@@ -64,7 +129,8 @@
       "last_verified": "2026-12-04",
       "disputed": true,
       "varies_by_region": false,
-      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 }
+      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 },
+      "insurance_cta": { "partner_ids": ["feather_es", "genki"], "show_from_days_before": 90 }
     },
     {
       "id": "es_permit_renewal_dnv",
@@ -101,7 +167,8 @@
       "last_verified": "2026-12-04",
       "disputed": true,
       "varies_by_region": false,
-      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 }
+      "partner_cta": { "partner_ids": ["grupo_abrazo"], "show_from_days_before": 60 },
+      "insurance_cta": { "partner_ids": ["feather_es", "genki"], "show_from_days_before": 90 }
     },
     {
       "id": "es_permit_renewal_student",
@@ -187,7 +254,8 @@
       "source_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099",
       "last_verified": "2026-12-04",
       "disputed": false,
-      "varies_by_region": false
+      "varies_by_region": false,
+      "insurance_cta": { "partner_ids": ["feather_es", "genki"], "show_from_days_before": 30 }
     },
     {
       "id": "es_padron_renewal",
@@ -594,6 +662,74 @@
       "disputed": false,
       "varies_by_region": false,
       "partner_cta": { "partner_ids": ["us_expat_tax"], "show_from_days_before": 0 }
+    },
+    {
+      "id": "es_fnmt_renewal_rsa",
+      "category": "DIGITAL_ID",
+      "topics": [],
+      "applies_to": { "fnmt_kinds": ["RSA"] },
+      "trigger": { "type": "anchor", "anchor": "fnmt_expiry", "not_after": "2028-12-31" },
+      "reminders_days_before": [60, 30, 14, 7],
+      "tier": "FREE",
+      "title": "Digital certificate (FNMT) expires",
+      "explanation": "Your FNMT certificate lets you sign in to Hacienda, Social Security, the DGT and other official sites. FNMT stops issuing RSA certificates on 31 December 2026 and no RSA certificate stays valid after 31 December 2028, so we show the earlier of your expiry date and that limit. You can renew online in the 60 days before it expires, if it has not been revoked, but only if you first got it by showing your ID in person at an office and have never renewed it. If you got it by video identification, with your DNIe or with another certificate, or you already renewed it once, you need a new identity check. Your new certificate may be the newer ECC type, so check that your browser and signing software accept it.",
+      "checklist": [
+        "Check the expiry date in your browser's certificate list",
+        "Renew online on the FNMT site in the last 60 days, if you can",
+        "Otherwise book a new identity check: FNMT registration office, video identification or DNIe",
+        "Make a backup copy of the new certificate",
+        "Set up Cl@ve as a second way to sign in"
+      ],
+      "es": {
+        "title": "Caduca tu certificado digital (FNMT)",
+        "explanation": "Tu certificado de la FNMT te permite entrar en Hacienda, la Seguridad Social, la DGT y otras sedes oficiales. La FNMT deja de emitir certificados RSA el 31 de diciembre de 2026 y ningún certificado RSA sigue siendo válido después del 31 de diciembre de 2028, así que mostramos la fecha más temprana entre tu caducidad y ese límite. Puedes renovarlo por internet en los 60 días previos a la caducidad, si no está revocado, pero solo si lo obtuviste acreditando tu identidad en persona en una oficina y nunca lo has renovado. Si lo obtuviste por vídeo identificación, con tu DNIe o con otro certificado, o ya lo renovaste una vez, necesitas acreditar tu identidad de nuevo. El nuevo certificado puede ser del tipo ECC, así que comprueba que tu navegador y tu programa de firma lo aceptan.",
+        "checklist": [
+          "Mira la fecha de caducidad en la lista de certificados de tu navegador",
+          "Renuévalo por internet en la sede de la FNMT en los últimos 60 días, si puedes",
+          "Si no, pide una nueva acreditación de identidad: oficina de registro, vídeo identificación o DNIe",
+          "Haz una copia de seguridad del nuevo certificado",
+          "Activa Cl@ve como segunda forma de entrar"
+        ]
+      },
+      "source_url": "https://www.sede.fnmt.gob.es/certificados/persona-fisica/renovar",
+      "secondary_url": "https://www.sede.fnmt.gob.es/noticias",
+      "last_verified": "2026-12-21",
+      "disputed": false,
+      "varies_by_region": false
+    },
+    {
+      "id": "es_fnmt_renewal",
+      "category": "DIGITAL_ID",
+      "topics": [],
+      "applies_to": { "fnmt_kinds": ["ECC", "UNKNOWN"] },
+      "trigger": { "type": "anchor", "anchor": "fnmt_expiry" },
+      "reminders_days_before": [60, 30, 14, 7],
+      "tier": "FREE",
+      "title": "Digital certificate (FNMT) expires",
+      "explanation": "Your FNMT certificate lets you sign in to Hacienda, Social Security, the DGT and other official sites. You can renew online in the 60 days before it expires, if it has not been revoked, but only if you first got it by showing your ID in person at an office and have never renewed it. If you got it by video identification, with your DNIe or with another certificate, or you already renewed it once, you need a new identity check. If your certificate is the older RSA type, FNMT ends its validity on 31 December 2028 at the latest: pick RSA in your profile and we will use that date.",
+      "checklist": [
+        "Check the expiry date in your browser's certificate list",
+        "Renew online on the FNMT site in the last 60 days, if you can",
+        "Otherwise book a new identity check: FNMT registration office, video identification or DNIe",
+        "Make a backup copy of the new certificate",
+        "Set up Cl@ve as a second way to sign in"
+      ],
+      "es": {
+        "title": "Caduca tu certificado digital (FNMT)",
+        "explanation": "Tu certificado de la FNMT te permite entrar en Hacienda, la Seguridad Social, la DGT y otras sedes oficiales. Puedes renovarlo por internet en los 60 días previos a la caducidad, si no está revocado, pero solo si lo obtuviste acreditando tu identidad en persona en una oficina y nunca lo has renovado. Si lo obtuviste por vídeo identificación, con tu DNIe o con otro certificado, o ya lo renovaste una vez, necesitas acreditar tu identidad de nuevo. Si tu certificado es del tipo RSA, la FNMT limita su validez al 31 de diciembre de 2028 como muy tarde: elige RSA en tu perfil y usaremos esa fecha.",
+        "checklist": [
+          "Mira la fecha de caducidad en la lista de certificados de tu navegador",
+          "Renuévalo por internet en la sede de la FNMT en los últimos 60 días, si puedes",
+          "Si no, pide una nueva acreditación de identidad: oficina de registro, vídeo identificación o DNIe",
+          "Haz una copia de seguridad del nuevo certificado",
+          "Activa Cl@ve como segunda forma de entrar"
+        ]
+      },
+      "source_url": "https://www.sede.fnmt.gob.es/certificados/persona-fisica/renovar",
+      "secondary_url": "https://www.sede.fnmt.gob.es/noticias",
+      "last_verified": "2026-12-21",
+      "disputed": false,
+      "varies_by_region": false
     }
   ]
 }

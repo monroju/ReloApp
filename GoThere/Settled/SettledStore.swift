@@ -34,12 +34,15 @@ final class SettledStore: ObservableObject {
     @Published private(set) var profile: SettledProfile?
     @Published private(set) var trips: [SettledTrip] = []
     @Published private(set) var backupOn: Bool
+    /// Renewal checklist items the user has ready (device only). Keys from SettledEngine.readinessKey.
+    @Published private(set) var readyKeys: Set<String> = []
 
     let rules: SettledRules?
 
     private let profileKey = "settled.profile.v1"
     private let tripsKey = "settled.trips.v1"
     private let backupKey = "settled.trips.backup"
+    private let readyKey = "settled.renewal.ready.v1"
 
     private init() {
         rules = Bundle.main.url(forResource: "es_rules", withExtension: "json")
@@ -50,6 +53,7 @@ final class SettledStore: ObservableObject {
         trips = (d.data(forKey: tripsKey).flatMap { try? JSONDecoder().decode([SettledTrip].self, from: $0) } ?? [])
             .sorted { $0.left > $1.left }
         backupOn = d.bool(forKey: backupKey)
+        readyKeys = Set(d.stringArray(forKey: readyKey) ?? [])
     }
 
     func timeline(today: SDay = .today()) -> [SettledDeadline] {
@@ -68,12 +72,45 @@ final class SettledStore: ObservableObject {
         rescheduleReminders()
     }
 
+    func setReady(_ key: String, _ ready: Bool) {
+        if ready { readyKeys.insert(key) } else { readyKeys.remove(key) }
+        UserDefaults.standard.set(Array(readyKeys), forKey: readyKey)
+    }
+
+    // MARK: Quarterly check-up (device only), one dictionary per period such as "2026-Q4"
+
+    private static let reviewPrefix = "settled.review.v1."
+    private static let reviewLoggedPrefix = "settled.review.logged."
+
+    func reviewAnswers(_ period: String) -> [String: Bool] {
+        UserDefaults.standard.dictionary(forKey: Self.reviewPrefix + period) as? [String: Bool] ?? [:]
+    }
+
+    func setReviewAnswer(_ period: String, id: String, yes: Bool) {
+        var now = reviewAnswers(period)
+        now[id] = yes
+        UserDefaults.standard.set(now, forKey: Self.reviewPrefix + period)
+        objectWillChange.send()
+    }
+
+    /// True the first time it is called for `period`: the completed event fires once per check-up.
+    func markReviewLogged(_ period: String) -> Bool {
+        let key = Self.reviewLoggedPrefix + period
+        if UserDefaults.standard.bool(forKey: key) { return false }
+        UserDefaults.standard.set(true, forKey: key)
+        return true
+    }
+
     func clear() {
         profile = nil
         trips = []
         backupOn = false
         let d = UserDefaults.standard
-        d.removeObject(forKey: profileKey); d.removeObject(forKey: tripsKey); d.removeObject(forKey: backupKey)
+        d.removeObject(forKey: profileKey); d.removeObject(forKey: tripsKey); d.removeObject(forKey: backupKey); d.removeObject(forKey: readyKey)
+        readyKeys = []
+        for key in d.dictionaryRepresentation().keys where key.hasPrefix(Self.reviewPrefix) || key.hasPrefix(Self.reviewLoggedPrefix) {
+            d.removeObject(forKey: key)
+        }
         Self.cancelReminders()
         if let uid = Auth.auth().currentUser?.uid {
             let col = Firestore.firestore().collection("users").document(uid).collection("settled")
@@ -85,7 +122,8 @@ final class SettledStore: ObservableObject {
     /// Bridge doc for Localista (same Firebase project and uid). Called on save and app open.
     func syncProfile() {
         guard let p = profile, let uid = Auth.auth().currentUser?.uid, let rules else { return }
-        let tl = SettledEngine.timeline(p, rules: rules, today: .today())
+        // Digital ID rows (FNMT certificate) stay on the device.
+        let tl = SettledEngine.bridgeRows(SettledEngine.timeline(p, rules: rules, today: .today()))
         var doc: [String: Any] = [
             "country": p.country, "permitType": p.permitType.rawValue, "arrival": p.arrival.description,
             "nationality": p.nationality.rawValue, "licenceCountry": p.licenceCountry.rawValue,
