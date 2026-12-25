@@ -160,6 +160,7 @@ struct PartnerCtaButton: View {
             VStack(alignment: .leading, spacing: 2) {
                 Button(label) {
                     Analytics.log(.partnerCtaClicked, properties: ["partner": hit.0, "rule_id": deadline.rule.id, "placement": placement, "is_partner": true])
+                    Analytics.affiliateClicked(hit.0, placement: "settled_\(placement)", destination: countryId)
                     UIApplication.shared.open(hit.1)
                 }.buttonStyle(.borderedProminent)
                 Text("Partner link: GoThere may earn a commission at no extra cost to you.").font(.caption2).foregroundStyle(.secondary)

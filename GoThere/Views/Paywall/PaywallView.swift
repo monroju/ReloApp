@@ -20,6 +20,9 @@ struct PaywallView: View {
     @State private var viewLogged = false
     /// Which screen opened the paywall (`02-metrics.md`: paywall conversion by source).
     var source: String = "unknown"
+    /// These screens already logged `paywall_viewed` themselves, so opening the full plan list
+    /// from them is the same visit and must not count twice.
+    private var alreadyCounted: Bool { source == "locked_country_preview" || source == "real_journey" }
 
     var body: some View {
         NavigationStack {
@@ -526,6 +529,7 @@ struct PaywallView: View {
     private func logViewOnce() {
         guard !viewLogged else { return }
         viewLogged = true
+        guard !alreadyCounted else { return }
         let shown = purchaseManager.products.map(\.id).sorted()
         Analytics.log(.paywallViewed, properties: [
             "source": source,
