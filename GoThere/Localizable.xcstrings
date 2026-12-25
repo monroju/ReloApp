@@ -10287,6 +10287,36 @@
         }
       }
     },
+    "Need health insurance for your visa?": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Necesitas seguro médico para tu visado?"
+          }
+        }
+      }
+    },
+    "Rules differ by consulate, and some refuse copays or deductibles. Check the policy with yours before you pay.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los requisitos cambian según el consulado, y algunos no aceptan copagos ni franquicias. Confirma la póliza con el tuyo antes de pagar."
+          }
+        }
+      }
+    },
+    "See %@ plans": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver planes de %@"
+          }
+        }
+      }
+    },
     "Partner link: GoThere may earn a commission at no extra cost to you.": {
       "localizations": {
         "es": {

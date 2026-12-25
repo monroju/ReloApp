@@ -91,6 +91,10 @@ struct TasksView: View {
                                     } else {
                                         taskRow(task)
                                     }
+                                    if let id = partnerTaskId, id == task.id {
+                                        InsurancePartnerCard(countryId: countrySelection.current,
+                                                             placement: PartnerCards.placement(dueAt: task.dueAt))
+                                    }
                                 }
                             }
                         }
@@ -101,6 +105,7 @@ struct TasksView: View {
             .searchable(text: $vm.searchQuery, prompt: "Search tasks")
             .goTopBar()
             .onAppear { vm.selectedCountry = countrySelection.current }
+            .task { await PartnerLinks.shared.refresh() }
             .onChange(of: countrySelection.current) { _, newId in
                 vm.selectedCountry = newId
             }
@@ -203,6 +208,10 @@ struct TasksView: View {
 
     private var firstLockedPhase: String? {
         vm.tasksByPhase.first { phase in phase.1.contains { isLocked($0) } }?.0
+    }
+
+    private var partnerTaskId: String? {
+        PartnerCards.cardTask(vm.tasksByPhase.flatMap { $0.1 })?.id
     }
 
     private var currentCountryName: String {

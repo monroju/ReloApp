@@ -322,9 +322,16 @@ struct VisaWizardView: View {
                             .buttonStyle(.borderedProminent)
                             .tint(.goPrimary)
                             .frame(maxWidth: .infinity)
+                        if PartnerCards.cardTask(vm.generatedTasks) != nil {
+                            InsurancePartnerCard(countryId: countryId, placement: "wizard_done")
+                                .padding(12)
+                                .background(Color(.secondarySystemGroupedBackground))
+                                .cornerRadius(8)
+                        }
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.top, 40)
+                    .task { await PartnerLinks.shared.refresh() }
                     .onAppear { ReviewPromptService.recordAndMaybeRequest(.wizardCompleted) }
                 } else {
                     inFluxBanner
