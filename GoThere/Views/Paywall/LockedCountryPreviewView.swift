@@ -44,7 +44,7 @@ struct LockedCountryPreviewView: View {
         case "argentina": return PurchaseManager.productArgentina
         case "hungary": return PurchaseManager.productHungary
         case "uk_ancestry": return PurchaseManager.productUkAncestry
-        default: return nil  // Spain + Canada are always free
+        default: return nil  // Spain + Canada open for everyone, never shown here
         }
     }
 

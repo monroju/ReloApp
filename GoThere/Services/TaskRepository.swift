@@ -56,6 +56,10 @@ final class TaskRepository: ObservableObject {
                     self.tasks = docs.compactMap { doc in
                         var task = try? doc.data(as: TaskItem.self)
                         task?.id = doc.documentID
+                        // Steps seeded by Android before `source` existed carry a seedKey instead.
+                        if task?.source == nil, let key = doc.data()["seedKey"] as? String, !key.isEmpty {
+                            task?.source = "seed"
+                        }
                         return task.map(SeedCorrections.fix)
                     }
                 }
@@ -208,7 +212,8 @@ final class TaskRepository: ObservableObject {
                 description: seed.description,
                 category: Phases.getDisplayName(seed.phaseId),
                 countryId: countryId,
-                links: seed.links?.map { AppLink(label: $0.label, url: $0.url) }
+                links: seed.links?.map { AppLink(label: $0.label, url: $0.url) },
+                source: "seed"
             )
         }
 
@@ -241,6 +246,8 @@ final class TaskRepository: ObservableObject {
             if let cityId = task.cityId { data["cityId"] = cityId }
             if let cityName = task.cityName { data["cityName"] = cityName }
             if let countryId = task.countryId { data["countryId"] = countryId }
+            if let dueAt = task.dueAt { data["dueAt"] = Timestamp(date: dueAt) }
+            if let source = task.source { data["source"] = source }
             if let links = task.links, !links.isEmpty {
                 data["links"] = links.map { link -> [String: String] in
                     var d: [String: String] = [:]

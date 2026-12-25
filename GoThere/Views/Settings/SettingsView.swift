@@ -47,7 +47,7 @@ struct SettingsView: View {
                 }
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView(source: "settings").environmentObject(purchaseManager)
+                PaywallView(source: "settings", countryId: countrySelection.current).environmentObject(purchaseManager)
             }
             .alert("Delete your account?", isPresented: $showDeleteConfirm) {
                 Button("Cancel", role: .cancel) {}

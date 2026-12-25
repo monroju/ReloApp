@@ -62,7 +62,8 @@ final class WizardRepository {
                     dueAt: dueAt,
                     createdAt: Date(),
                     countryId: track.countryId,
-                    links: links
+                    links: links,
+                    source: "wizard"
                 )
             }
     }

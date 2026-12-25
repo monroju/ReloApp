@@ -88,7 +88,7 @@ struct HomeView: View {
                 calendarVM.startListening()
             }
             .sheet(isPresented: $showPaywall) {
-                PaywallView(source: "home")
+                PaywallView(source: "home", countryId: countrySelection.current)
             }
             .alert("Delete Account", isPresented: $showDeleteAccount) {
                 Button("Cancel", role: .cancel) { }

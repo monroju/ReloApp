@@ -9,6 +9,8 @@ struct VisaWizardView: View {
     @StateObject private var vm = VisaWizardViewModel()
     @Environment(\.dismiss) private var dismiss
     @State private var showCompare = false
+    @ObservedObject private var purchaseManager = PurchaseManager.shared
+    @State private var showPlanOffer = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -47,6 +49,9 @@ struct VisaWizardView: View {
                 }
             }
         }
+        .sheet(isPresented: $showPlanOffer, onDismiss: { dismiss() }) {
+            PaywallView(source: "pathway_chosen", countryId: countryId).environmentObject(purchaseManager)
+        }
         .navigationBarBackButtonHidden(vm.currentStep > 0 && !vm.saveComplete)
         .toolbar {
             if vm.currentStep > 0 && !vm.saveComplete {
@@ -67,6 +72,14 @@ struct VisaWizardView: View {
                 vm.selectTrack(trackId)
             }
         }
+    }
+
+    /// Shows the plan offer once per install, and only when there is a price to show.
+    private func finish() {
+        guard !purchaseManager.hasFullPlan(countryId), !purchaseManager.products.isEmpty,
+              !MovePack.wasOfferShown else { return dismiss() }
+        MovePack.markOfferShown()
+        showPlanOffer = true
     }
 
     // MARK: - Track Selection
@@ -305,7 +318,7 @@ struct VisaWizardView: View {
                             .font(.subheadline)
                             .foregroundColor(.secondary)
                             .multilineTextAlignment(.center)
-                        Button("Go to Tasks") { dismiss() }
+                        Button("Go to Tasks") { finish() }
                             .buttonStyle(.borderedProminent)
                             .tint(.goPrimary)
                             .frame(maxWidth: .infinity)
@@ -349,7 +362,11 @@ struct VisaWizardView: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(task.title)
                                         .font(.subheadline.weight(.medium))
-                                    if let due = task.dueAt {
+                                    if MovePack.isLocked(task, hasFullPlan: purchaseManager.hasFullPlan(countryId)) {
+                                        Text("Part of the full plan")
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                    } else if let due = task.dueAt {
                                         Text("Due: \(due, style: .date)")
                                             .font(.caption)
                                             .foregroundColor(.secondary)

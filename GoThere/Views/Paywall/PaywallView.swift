@@ -2,11 +2,8 @@ import SwiftUI
 
 /// Paywall layout for the freemium pivot (Item 11).
 ///
-/// Order is deliberate — subscriptions surface first because they're the
-/// recommended primary model per Phase 3 monetization research; lifetime is the
-/// "pay once" alternative; region bundles split the territory for users who only
-/// want one continent; individual country packs sit last so legacy per-country
-/// buyers still have a clear path, framed as the cheapest entry point.
+/// Order: the pack for the country the person is looking at, then All Access, then
+/// everything else (lifetime, region bundles, other countries) under "More options".
 ///
 /// Cards for new SKUs are hidden when StoreKit hasn't loaded the product yet
 /// (ASC config still pending — Item 13). The view degrades cleanly back to the
@@ -20,6 +17,10 @@ struct PaywallView: View {
     @State private var viewLogged = false
     /// Which screen opened the paywall (`02-metrics.md`: paywall conversion by source).
     var source: String = "unknown"
+    /// Country the person is looking at; its pack is offered first. Leave nil where a country
+    /// pack would not lift the limit (AI messages, document scans).
+    var countryId: String? = nil
+    @State private var showMore = false
     /// These screens already logged `paywall_viewed` themselves, so opening the full plan list
     /// from them is the same visit and must not count twice.
     private var alreadyCounted: Bool { source == "locked_country_preview" || source == "real_journey" }
@@ -30,10 +31,9 @@ struct PaywallView: View {
                 VStack(spacing: 24) {
                     header
                     referralSection
+                    packSection
                     subscriptionSection
-                    lifetimeSection
-                    regionBundlesSection
-                    individualCountriesSection
+                    moreOptions
                     restoreButton
                     legalFooter
                 }
@@ -69,6 +69,40 @@ struct PaywallView: View {
     }
 
     // MARK: - Sections
+
+    /// The current country's pack, while it can still be bought.
+    private var offeredPack: CountryPack? {
+        guard let countryId, !purchaseManager.hasFullPlan(countryId) else { return nil }
+        return Self.countryPacks.first { $0.countryId == countryId && hasProduct($0.productId) }
+    }
+
+    @ViewBuilder
+    private var packSection: some View {
+        if let pack = offeredPack {
+            VStack(spacing: 8) {
+                packCard(pack)
+                Text("One payment. No subscription.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var moreOptions: some View {
+        let hasSubscription = hasProduct(PurchaseManager.productAllAccessMonthly)
+            || hasProduct(PurchaseManager.productAllAccessAnnual)
+        // With nothing above it, this list is the offer, so never hide it.
+        if showMore || (offeredPack == nil && !hasSubscription) {
+            lifetimeSection
+            regionBundlesSection
+            individualCountriesSection
+        } else {
+            Button("More options") { showMore = true }
+                .font(.subheadline.bold())
+                .foregroundColor(.goPrimary)
+        }
+    }
 
     /// Cross-sell: someone hesitating at the paywall can unlock a month free by
     /// inviting a friend instead. Presents the give-a-month/get-a-month sheet.
@@ -113,7 +147,7 @@ struct PaywallView: View {
 
             Text(isSettled
                  ? "Your full timeline, renewal pack, tax calendar and days tracker. Included in All Access, along with every country. Deadline reminders stay free."
-                 : "Spain and Canada are free. Pick the plan that fits — subscribe for everything, pay once for lifetime, grab a region bundle, or unlock a single country.")
+                 : "Pay once for one country, or get every country with All Access.")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -165,7 +199,7 @@ struct PaywallView: View {
             purchaseCard(
                 emoji: "\u{1F30D}",
                 title: "Unlock Every Country — All-Access",  // was: "All Countries"
-                description: "Spain + Canada free, plus 9 more countries",  // was: "Unlock everything - best value!"
+                description: "Full plans for every country in the app",
                 productId: PurchaseManager.productAllCountries,
                 countryId: nil,
                 showBundleSavings: true
@@ -188,7 +222,7 @@ struct PaywallView: View {
                     bundleCard(
                         emoji: "\u{1F1EA}\u{1F1FA}",
                         title: "Europe Bundle",
-                        description: "Portugal, Ireland, Italy, Germany, Poland, Hungary, UK Ancestry",
+                        description: "Spain, Portugal, Ireland, Italy, Germany, Poland, Hungary, UK Ancestry",
                         productId: PurchaseManager.productEuropeBundle,
                         countries: PurchaseManager.europeBundleCountries
                     )
@@ -197,7 +231,7 @@ struct PaywallView: View {
                     bundleCard(
                         emoji: "\u{1F30E}",
                         title: "Americas Bundle",
-                        description: "Mexico + Argentina (Spain & Canada are free)",
+                        description: "Mexico + Argentina",
                         productId: PurchaseManager.productAmericasBundle,
                         countries: PurchaseManager.americasBundleCountries
                     )
@@ -213,82 +247,107 @@ struct PaywallView: View {
                 subtitle: "Or pay once for a single country — the cheapest way to start."
             )
 
-            // Titles renamed Pack → Plan per teardown finding: WhereNext / Going sell
-            // named *deliverables*, not feature labels. Descriptions are metric-led
-            // where a countryId is set — see metricDescription(for:) below.
-            // Old strings kept inline as `// was: …` comments per operator safety rule.
-            purchaseCard(
-                emoji: "\u{1F1F5}\u{1F1F9}",
-                title: "Your Portugal Move Plan",  // was: "Portugal Pack"
-                description: "D7 & D8 visa guides, tasks, and resources",
-                productId: PurchaseManager.productPortugal,
-                countryId: "portugal"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1F2}\u{1F1FD}",
-                title: "Your Mexico Move Plan",  // was: "Mexico Pack"
-                description: "Temporary resident visa guides, tasks, and resources",
-                productId: PurchaseManager.productMexico,
-                countryId: "mexico"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1EE}\u{1F1EA}",
-                title: "Your Ireland Citizenship Plan",  // was: "Ireland Pack"
-                description: "Foreign Births Register — Irish/EU citizenship by descent",
-                productId: PurchaseManager.productIreland,
-                countryId: "ireland"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1EE}\u{1F1F9}",
-                title: "Your Italy Citizenship Plan",  // was: "Italy Pack"
-                description: "Jure sanguinis — Italian/EU citizenship by descent",
-                productId: PurchaseManager.productItaly,
-                countryId: "italy"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1E9}\u{1F1EA}",
-                title: "Your Germany Restoration Plan",  // was: "Germany Pack"
-                description: "Article 116 + StAG §15 citizenship restoration",
-                productId: PurchaseManager.productGermany,
-                countryId: "germany"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1F5}\u{1F1F1}",
-                title: "Your Poland Citizenship Plan",  // was: "Poland Pack"
-                description: "Confirmation of Polish citizenship by descent",
-                productId: PurchaseManager.productPoland,
-                countryId: "poland"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1E6}\u{1F1F7}",
-                title: "Your Argentina Move Plan",  // was: "Argentina Pack"
-                description: "Citizenship by option — for children of native Argentines",
-                productId: PurchaseManager.productArgentina,
-                countryId: "argentina"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1ED}\u{1F1FA}",
-                title: "Your Hungary Citizenship Plan",  // was: "Hungary Pack"
-                description: "Simplified naturalization — Hungarian descent + language",
-                productId: PurchaseManager.productHungary,
-                countryId: "hungary"
-            )
-
-            purchaseCard(
-                emoji: "\u{1F1EC}\u{1F1E7}",
-                title: "Your UK Ancestry Plan",  // was: "UK Ancestry Pack"
-                description: "5-year work visa for Commonwealth citizens with a UK-born grandparent",
-                productId: PurchaseManager.productUkAncestry,
-                countryId: "uk_ancestry"
-            )
+            ForEach(Self.countryPacks, id: \.productId) { packCard($0) }
         }
+    }
+
+    private struct CountryPack {
+        let emoji: String
+        let title: String
+        let description: String
+        let productId: String
+        let countryId: String
+    }
+
+    private static let countryPacks: [CountryPack] = [
+        // Titles renamed Pack → Plan per teardown finding: WhereNext / Going sell
+        // named *deliverables*, not feature labels. Descriptions are metric-led
+        // where a countryId is set — see metricDescription(for:) below.
+        // Old strings kept inline as `// was: …` comments per operator safety rule.
+        CountryPack(
+            emoji: "\u{1F1EA}\u{1F1F8}",
+            title: "Your Spain Move Plan",
+            description: "Documents, application, arrival and residency steps, with official links",
+            productId: PurchaseManager.productSpain,
+            countryId: "spain"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1F5}\u{1F1F9}",
+            title: "Your Portugal Move Plan",  // was: "Portugal Pack"
+            description: "D7 & D8 visa guides, tasks, and resources",
+            productId: PurchaseManager.productPortugal,
+            countryId: "portugal"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1F2}\u{1F1FD}",
+            title: "Your Mexico Move Plan",  // was: "Mexico Pack"
+            description: "Temporary resident visa guides, tasks, and resources",
+            productId: PurchaseManager.productMexico,
+            countryId: "mexico"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1EE}\u{1F1EA}",
+            title: "Your Ireland Citizenship Plan",  // was: "Ireland Pack"
+            description: "Foreign Births Register — Irish/EU citizenship by descent",
+            productId: PurchaseManager.productIreland,
+            countryId: "ireland"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1EE}\u{1F1F9}",
+            title: "Your Italy Citizenship Plan",  // was: "Italy Pack"
+            description: "Jure sanguinis — Italian/EU citizenship by descent",
+            productId: PurchaseManager.productItaly,
+            countryId: "italy"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1E9}\u{1F1EA}",
+            title: "Your Germany Restoration Plan",  // was: "Germany Pack"
+            description: "Article 116 + StAG §15 citizenship restoration",
+            productId: PurchaseManager.productGermany,
+            countryId: "germany"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1F5}\u{1F1F1}",
+            title: "Your Poland Citizenship Plan",  // was: "Poland Pack"
+            description: "Confirmation of Polish citizenship by descent",
+            productId: PurchaseManager.productPoland,
+            countryId: "poland"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1E6}\u{1F1F7}",
+            title: "Your Argentina Move Plan",  // was: "Argentina Pack"
+            description: "Citizenship by option — for children of native Argentines",
+            productId: PurchaseManager.productArgentina,
+            countryId: "argentina"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1ED}\u{1F1FA}",
+            title: "Your Hungary Citizenship Plan",  // was: "Hungary Pack"
+            description: "Simplified naturalization — Hungarian descent + language",
+            productId: PurchaseManager.productHungary,
+            countryId: "hungary"
+        ),
+
+        CountryPack(
+            emoji: "\u{1F1EC}\u{1F1E7}",
+            title: "Your UK Ancestry Plan",  // was: "UK Ancestry Pack"
+            description: "5-year work visa for Commonwealth citizens with a UK-born grandparent",
+            productId: PurchaseManager.productUkAncestry,
+            countryId: "uk_ancestry"
+        )
+    ]
+
+    private func packCard(_ pack: CountryPack) -> some View {
+        purchaseCard(emoji: pack.emoji, title: pack.title, description: pack.description,
+                     productId: pack.productId, countryId: pack.countryId)
     }
 
     private var restoreButton: some View {
@@ -464,7 +523,7 @@ struct PaywallView: View {
     }
 
     private func purchaseCard(emoji: String, title: String, description: String, productId: String, countryId: String?, showBundleSavings: Bool = false) -> some View {
-        let isUnlocked = countryId.map { purchaseManager.isCountryUnlocked($0) } ?? purchaseManager.hasAllAccess
+        let isUnlocked = countryId.map { purchaseManager.hasFullPlan($0) } ?? purchaseManager.hasAllAccess
         // Prefer the live-computed metric teaser when a countryId is present and CountryMetrics
         // produces one. Falls back to the static description for the bundle card and as a safety net.
         let displayDescription = countryId.flatMap { metricDescription(for: $0) } ?? description.uiLocalized
@@ -533,7 +592,8 @@ struct PaywallView: View {
         let shown = purchaseManager.products.map(\.id).sorted()
         Analytics.log(.paywallViewed, properties: [
             "source": source,
-            "variant": "v1",
+            "variant": "pack_first",
+            "country_id": countryId ?? "none",
             "products_shown": shown,
             "default_product": shown.contains(PurchaseManager.productAllAccessAnnual)
                 ? PurchaseManager.productAllAccessAnnual : (shown.first ?? "none"),
@@ -551,6 +611,8 @@ struct PaywallView: View {
     /// Returns nil when none of the metric pieces are non-zero — caller falls back to the
     /// static description argument.
     private func metricDescription(for countryId: String) -> String? {
+        // Spain's wizard, comparison and guides are free, so its card lists only what the pack adds.
+        guard !MovePack.paidPlanCountries.contains(countryId) else { return nil }
         let m = CountryMetricsService.compute(for: countryId)
         var parts: [String] = []
         if m.wizardTracksCount > 0 {
