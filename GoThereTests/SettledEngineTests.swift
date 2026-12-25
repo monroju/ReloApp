@@ -175,9 +175,119 @@ final class SettledEngineTests: XCTestCase {
         let url = repoRoot.appendingPathComponent("GoThere/Localizable.xcstrings")
         let strings = (try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as! [String: Any])["strings"] as! [String: Any]
         for key in ["Settled in Spain", "Your timeline", "%@ in Spain in %@", "%lld days", "in %lld days", "%lld days ago",
-                    "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode"] {
+                    "Due in %lld days. Tap for details.", "Unlock Settled in Spain", "Leave Settled mode",
+                    "Compare health insurance", "Digital certificate (FNMT) expiry date", "Certificate type", "Not sure", "Money you need to show", "%lld of %lld ready", "Family members moving with you", "4 or more"] {
             let loc = (strings[key] as? [String: Any])?["localizations"] as? [String: Any]
             XCTAssertNotNil(loc?["es"], "no Spanish for \(key)")
         }
+    }
+
+    func testInsuranceCtaOnResidencyRenewals() throws {
+        let all = try rules().rules
+        for id in ["es_permit_renewal_nlv", "es_permit_renewal_dnv", "es_renewal_window_opens"] {
+            XCTAssertEqual(all.first { $0.id == id }?.insuranceCta?.partnerIds, ["feather_es", "genki"], id)
+        }
+        XCTAssertNil(all.first { $0.id == "es_modelo_100" }?.insuranceCta)
+        XCTAssertEqual(all.first { $0.id == "es_permit_renewal_nlv" }?.partnerCta?.partnerIds, ["grupo_abrazo"])
+    }
+
+    func testPartnerCtaPickWindowAndLiveFeed() {
+        let cta = SettledPartnerCta(partnerIds: ["grupo_abrazo", "feather_es", "genki"], showFromDaysBefore: 90)
+        let live: [String: URL] = ["feather_es": URL(string: "https://f")!, "genki": URL(string: "https://g")!]
+        XCTAssertEqual(SettledPartnerCta.pick(cta, daysUntil: 60) { live[$0] }?.0, "feather_es")
+        XCTAssertEqual(SettledPartnerCta.pick(cta, daysUntil: 90) { live[$0] }?.0, "feather_es")
+        XCTAssertNil(SettledPartnerCta.pick(cta, daysUntil: 91) { live[$0] })
+        XCTAssertEqual(SettledPartnerCta.pick(cta, daysUntil: nil) { live[$0] }?.0, "feather_es")
+        XCTAssertNil(SettledPartnerCta.pick(cta, daysUntil: 10) { _ in nil })
+        XCTAssertNil(SettledPartnerCta.pick(nil, daysUntil: 10) { live[$0] })
+        let always = SettledPartnerCta(partnerIds: ["genki"], showFromDaysBefore: 0)
+        XCTAssertEqual(SettledPartnerCta.pick(always, daysUntil: 400) { live[$0] }?.1, URL(string: "https://g"))
+    }
+
+    // MARK: FNMT digital certificate (twin of Android SettledPlumbingTest)
+
+    private let fnmtBase = SettledProfile(permitType: .NLV, arrival: SDay(year: 2025, month: 1, day: 10), nationality: .US, licenceCountry: .US)
+
+    private func fnmtRows(_ p: SettledProfile) throws -> [SettledDeadline] {
+        SettledEngine.timeline(p, rules: try rules(), today: SDay(year: 2026, month: 12, day: 21)).filter { $0.rule.category == .DIGITAL_ID }
+    }
+
+    func testFnmtRsaIsCappedAtFnmtLimit() throws {
+        var p = fnmtBase; p.fnmtExpiry = SDay(year: 2030, month: 3, day: 1); p.fnmtKind = .RSA
+        let late = try fnmtRows(p)
+        XCTAssertEqual(late.map(\.rule.id), ["es_fnmt_renewal_rsa"])
+        XCTAssertEqual(late.first?.date, SDay(year: 2028, month: 12, day: 31))
+        XCTAssertEqual(late.first?.reminderDates.first, SDay(year: 2028, month: 11, day: 1))
+        p.fnmtExpiry = SDay(year: 2027, month: 5, day: 1)
+        XCTAssertEqual(try fnmtRows(p).first?.date, SDay(year: 2027, month: 5, day: 1))
+    }
+
+    func testFnmtEccAndUnknownAreNotCapped() throws {
+        for kind in [FnmtKind.ECC, .UNKNOWN, nil] {
+            var p = fnmtBase; p.fnmtExpiry = SDay(year: 2030, month: 3, day: 1); p.fnmtKind = kind
+            let rows = try fnmtRows(p)
+            XCTAssertEqual(rows.map(\.rule.id), ["es_fnmt_renewal"], "\(String(describing: kind))")
+            XCTAssertEqual(rows.first?.date, SDay(year: 2030, month: 3, day: 1))
+        }
+        XCTAssertTrue(try fnmtRows(fnmtBase).isEmpty)
+    }
+
+    func testFnmtStaysOnDevice() throws {
+        var p = fnmtBase; p.fnmtExpiry = SDay(year: 2027, month: 1, day: 10); p.fnmtKind = .ECC
+        XCTAssertEqual(p, try JSONDecoder().decode(SettledProfile.self, from: JSONEncoder().encode(p)))
+        let tl = SettledEngine.timeline(p, rules: try rules(), today: SDay(year: 2026, month: 12, day: 21))
+        XCTAssertTrue(tl.contains { $0.rule.category == .DIGITAL_ID })
+        XCTAssertFalse(SettledEngine.bridgeRows(tl).contains { $0.rule.category == .DIGITAL_ID })
+        // A profile saved before this change (no fnmt keys) still decodes.
+        var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(fnmtBase)) as! [String: Any]
+        old.removeValue(forKey: "fnmtExpiry"); old.removeValue(forKey: "fnmtKind")
+        XCTAssertEqual(fnmtBase, try JSONDecoder().decode(SettledProfile.self, from: JSONSerialization.data(withJSONObject: old)))
+    }
+
+    // MARK: Renewal funds + readiness (twin of Android SettledPlumbingTest)
+
+    func testFundsNlvHousehold() throws {
+        let f = try XCTUnwrapShim(try rules().funds[.NLV])
+        XCTAssertEqual(f.basis, "monthly")
+        for (n, monthly) in [(0, 2400.0), (1, 3000.0), (2, 3600.0), (3, 4200.0)] {
+            let need = SettledEngine.fundsNeeded(f, familyMembers: n)
+            XCTAssertEqual(need.monthlyEur, monthly, "\(n)")
+            XCTAssertEqual(need.annualEur, monthly * 12, "\(n)")
+        }
+        XCTAssertEqual(SettledEngine.fundsNeeded(f, familyMembers: -1).monthlyEur, 2400.0)
+    }
+
+    func testFundsDnvHousehold() throws {
+        let f = try XCTUnwrapShim(try rules().funds[.DNV])
+        XCTAssertTrue(f.disputed)
+        for (n, annual) in [(0, 34188.0), (1, 47008.5), (2, 51282.0), (3, 55555.5)] {
+            XCTAssertEqual(SettledEngine.fundsNeeded(f, familyMembers: n).annualEur, annual, "\(n)")
+        }
+        XCTAssertEqual(SettledEngine.fundsNeeded(f, familyMembers: 0).monthlyEur, 2849.0)
+        XCTAssertEqual(Set(try rules().funds.keys), [.NLV, .DNV])
+    }
+
+    func testReadinessCountsAndKeys() {
+        // Same value as Kotlin "Passport".hashCode(), so keys match Android.
+        XCTAssertEqual(SettledEngine.stableHash("Passport"), 1281421362)
+        XCTAssertEqual(SettledEngine.readinessKey("r", " Passport "), "r|1281421362")
+        let list = ["Passport", "Proof of funds", "Health insurance"]
+        let ticked: Set<String> = [SettledEngine.readinessKey("r", "Passport"), SettledEngine.readinessKey("r", "Health insurance"),
+                                   SettledEngine.readinessKey("other", "Proof of funds")]
+        let r = SettledEngine.readiness("r", list, ticked: ticked)
+        XCTAssertEqual(r.ready, 2); XCTAssertEqual(r.total, 3)
+        XCTAssertEqual(SettledEngine.readiness("r", ["Passport (new)"], ticked: ticked).ready, 0)
+    }
+
+    func testFamilyMembersOptional() throws {
+        var p = fnmtBase; p.familyMembers = 2
+        XCTAssertEqual(p, try JSONDecoder().decode(SettledProfile.self, from: JSONEncoder().encode(p)))
+        XCTAssertNil(fnmtBase.familyMembers)
+    }
+
+    /// XCTUnwrap without depending on it (the Mac mini shim has no XCTest).
+    private func XCTUnwrapShim<T>(_ v: T?, file: StaticString = #filePath, line: UInt = #line) throws -> T {
+        guard let v else { XCTFail("nil", file: file, line: line); throw NSError(domain: "unwrap", code: 1) }
+        return v
     }
 }

@@ -2607,6 +2607,16 @@
         }
       }
     },
+    "Compare health insurance": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compara seguros médicos"
+          }
+        }
+      }
+    },
     "Compare Spain visas in app": {
       "localizations": {
         "es": {
@@ -10703,6 +10713,126 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fecha de alta en la Seguridad Social"
+          }
+        }
+      }
+    },
+    "Digital certificate (FNMT) expiry date": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fecha de caducidad del certificado digital (FNMT)"
+          }
+        }
+      }
+    },
+    "Certificate type": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tipo de certificado"
+          }
+        }
+      }
+    },
+    "Not sure": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No lo sé"
+          }
+        }
+      }
+    },
+    "4 or more": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4 o más"
+          }
+        }
+      }
+    },
+    "Money you need to show": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dinero que tienes que acreditar"
+          }
+        }
+      }
+    },
+    "%lld of %lld ready": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld de %2$lld listos"
+          }
+        }
+      }
+    },
+    "Family members moving with you": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Familiares que se mudan contigo"
+          }
+        }
+      }
+    },
+    "At least %@ a year for you and %lld family members.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al menos %1$@ al año para ti y %2$lld familiares."
+          }
+        }
+      }
+    },
+    "At least %@ a month (%@ a year) for you and %lld family members.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al menos %1$@ al mes (%2$@ al año) para ti y %3$lld familiares."
+          }
+        }
+      }
+    },
+    "The rule is a percentage of the minimum wage. Offices differ on whether they check it per month or per year, so ask yours before you apply.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La norma es un porcentaje del salario mínimo. Las oficinas no coinciden en si lo comprueban por mes o por año, así que pregunta en la tuya antes de solicitar."
+          }
+        }
+      }
+    },
+    "Digital certificate": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Certificado digital"
+          }
+        }
+      }
+    },
+    "Your browser shows the type in the certificate details. Certificates issued before 2026 are RSA. Kept on this phone only.": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu navegador muestra el tipo en los detalles del certificado. Los certificados emitidos antes de 2026 son RSA. Solo se guarda en este teléfono."
           }
         }
       }
