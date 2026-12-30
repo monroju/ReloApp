@@ -47,7 +47,7 @@ enum VisaCatalog {
             countryId: "spain", countryFlag: "🇪🇸", countryName: "Spain",
             name: "Digital Nomad Visa", shortName: "DNV",
             category: .digitalNomad,
-            income: "~€2,572/mo from non-Spanish employer (consulate); ~€3,001 often asked in Spain. +75% first family member, +25% each extra",
+            income: "~€2,572/mo from non-Spanish employer (200% of the monthly minimum wage). +75% first family member, +25% each extra",
             monthlyIncomeEUR: 2572,
             dependentMultiplier: 0.25,
             processingTime: "10 business days (consulate) / 20 days (in Spain)",
