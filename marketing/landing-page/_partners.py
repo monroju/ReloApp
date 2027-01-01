@@ -187,9 +187,24 @@ def expert_lead_box(topic="general", campaign="site"):
             f'</aside>{LEAD_JS}\n')
 
 
+# Destination ids used by both apps (DestinationConfig).
+APP_COUNTRIES = ["spain", "portugal", "mexico", "canada", "ireland", "italy", "germany",
+                 "poland", "argentina", "hungary", "uk_ancestry"]
+
+
+def feed_countries(p):
+    """The apps only know an include list, so exclude_countries is spelled out for them."""
+    excluded = set(p.get("exclude_countries", []))
+    if not excluded:
+        return p["countries"]
+    base = APP_COUNTRIES if "*" in p["countries"] else p["countries"]
+    return [c for c in base if c not in excluded]
+
+
 def write_api():
     """Public feed for the apps: only live partners, no internal notes."""
-    live = [{k: p[k] for k in ("id", "name", "category", "countries", "blurb")} | {"url": p["affiliate_url"]}
+    live = [{k: p[k] for k in ("id", "name", "category", "countries", "blurb")}
+            | {"url": p["affiliate_url"], "countries": feed_countries(p)}
             for p in CFG["partners"] if p.get("enabled") and p.get("affiliate_url") and not p.get("web_only")]
     out = {"version": 1, "disclosure": CFG["disclosure"], "partners": live}
     (ROOT / "api").mkdir(exist_ok=True)

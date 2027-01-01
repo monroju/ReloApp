@@ -17,15 +17,15 @@
       "name": "Residence visa for retirees, religious workers and persons living on own income (D7)",
       "shortName": "D7",
       "income": {
-        "monthly": 920,
-        "annual": 11040,
+        "monthly": 970,
+        "annual": 11640,
         "currency": "EUR",
-        "basis": "100% of the national minimum wage (RMMG), Portaria 1563/2007",
-        "perDependent": "+50% RMMG (EUR 460/mo) per additional adult; +30% RMMG (EUR 276/mo) per child under 18 or dependent adult child",
+        "basis": "100% of the national minimum wage (RMMG), Portaria 1563/2007. RMMG 2027 = EUR 970 (Decreto-Lei 236-B/2026)",
+        "perDependent": "+50% RMMG (EUR 485/mo) per additional adult; +30% RMMG (EUR 291/mo) per child under 18 or dependent adult child",
         "sourceUrl": "https://diariodarepublica.pt/dr/detalhe/portaria/1563-2007-628798",
         "sourceType": "official",
-        "lastVerified": "2026-10-26",
-        "note": "2026 RMMG = EUR 920 (Decreto-Lei 139/2025 of 29 Dec 2025, stated on vistos.mne.gov.pt and DGERT https://diariodarepublica.pt/dr/detalhe/decreto-lei/139-2025-992879809). Applicant: 100% x 920 = 920/mo; 920 x 12 = 11,040/yr. Spouse/second adult: 50% x 920 = 460/mo. Each child under 18 or dependent adult child: 30% x 920 = 276/mo. Example couple + 2 children: 920 + 460 + 276 + 276 = 1,932/mo. Percentages from Portaria 1563/2007 art. 2 n.2 as stated on vistos.mne.gov.pt and aima.gov.pt (the AIMA page still shows the 2025 figure of EUR 870). Amount is net of social security contributions. The official page gives no annual figure; 11,040 is arithmetic."
+        "lastVerified": "2027-01-01",
+        "note": "2027 RMMG = EUR 970 (Decreto-Lei 236-B/2026 of 31 Dec 2026, art. 3, in effect 1 Jan 2027, https://files.diariodarepublica.pt/gratuitos/1s/2026/12/25203.pdf). Applicant: 100% x 970 = 970/mo; 970 x 12 = 11,640/yr. Spouse/second adult: 50% x 970 = 485/mo. Each child under 18 or dependent adult child: 30% x 970 = 291/mo. Example couple + 2 children: 970 + 485 + 291 + 291 = 2,037/mo. Percentages from Portaria 1563/2007 art. 2 n.2 as stated on vistos.mne.gov.pt and aima.gov.pt (the AIMA page still shows the 2025 figure of EUR 870). Amount is net of social security contributions. The official page gives no annual figure; 11,640 is arithmetic."
       },
       "savings": {
         "amount": null,
@@ -34,7 +34,7 @@
         "sourceUrl": "https://diariodarepublica.pt/dr/detalhe/portaria/1563-2007-628798",
         "sourceType": "official",
         "lastVerified": "2026-10-26",
-        "note": "No savings amount is stated on official pages for retirees or passive income: they must prove the income and its availability in Portugal. A 12-month RMMG balance (EUR 11,040) is commonly reported as consular practice by secondary sources, but this is unverified; on vistos.mne.gov.pt the 12-month rule is stated only for investors, researchers, religious workers and students."
+        "note": "No savings amount is stated on official pages for retirees or passive income: they must prove the income and its availability in Portugal. A 12-month RMMG balance (EUR 11,640) is commonly reported as consular practice by secondary sources, but this is unverified; on vistos.mne.gov.pt the 12-month rule is stated only for investors, researchers, religious workers and students."
       },
       "processingTimeDays": {
         "min": null,
@@ -130,7 +130,7 @@
       ],
       "officialUrl": "https://www.gov.pt/guias/migrantes-vistos-e-autorizacoes-para-entrar-e-viver-em-portugal",
       "lastVerified": "2026-10-26",
-      "verificationNotes": "Unverified: VFS Global US service fee and USD amount of the EUR 110 visa fee (VFS site blocked automated access); AIMA residence permit fee; whether US consulates require a 12-month savings balance or a Portuguese bank account; real AIMA backlog times. Conflict: AIMA meios de subsistencia page still shows the 2025 minimum wage (EUR 870); vistos.mne.gov.pt shows 2026 EUR 920. Old app fee EUR 90 is outdated (now EUR 110). Citizenship is 10 years for US nationals under Lei Organica 1/2026; applications filed before 19 May 2026 stay under the old 5-year rule. Constitutional Court ruling number from secondary sources only. Work rights article read via pgdlisboa.pt consolidated text, not the DR consolidated page. Source links changed 2026-11-25: vistos.mne.gov.pt, aima.gov.pt, the New York consulate site and dgert.gov.pt fail TLS for automated and US clients, so they now point to gov.pt, Diario da Republica (Portaria 1563/2007, Decreto-Lei 139/2025) and the AIMA page on gov.pt. The EUR 110 fee and the 60 day decision limit were read on vistos.mne.gov.pt on 2026-10-26; gov.pt does not restate them."
+      "verificationNotes": "Unverified: VFS Global US service fee and USD amount of the EUR 110 visa fee (VFS site blocked automated access); AIMA residence permit fee; whether US consulates require a 12-month savings balance or a Portuguese bank account; real AIMA backlog times. Conflict: AIMA meios de subsistencia page still shows the 2025 minimum wage (EUR 870); vistos.mne.gov.pt still showed the 2026 wage, EUR 920, on 2026-12-31. Old app fee EUR 90 is outdated (now EUR 110). Citizenship is 10 years for US nationals under Lei Organica 1/2026; applications filed before 19 May 2026 stay under the old 5-year rule. Constitutional Court ruling number from secondary sources only. Work rights article read via pgdlisboa.pt consolidated text, not the DR consolidated page. Source links changed 2026-11-25: vistos.mne.gov.pt, aima.gov.pt, the New York consulate site and dgert.gov.pt fail TLS for automated and US clients, so they now point to gov.pt, Diario da Republica (Portaria 1563/2007, Decreto-Lei 236-B/2026) and the AIMA page on gov.pt. The EUR 110 fee and the 60 day decision limit were read on vistos.mne.gov.pt on 2026-10-26; gov.pt does not restate them."
     },
     {
       "id": "pt_d8",
@@ -142,15 +142,15 @@
       "name": "Residence visa for remote professional activity (digital nomad, D8)",
       "shortName": "D8",
       "income": {
-        "monthly": 3680,
-        "annual": 44160,
+        "monthly": 3880,
+        "annual": 46560,
         "currency": "EUR",
-        "basis": "4x the national minimum wage (RMMG), average of the last 3 months",
+        "basis": "4x the national minimum wage (RMMG), average of the last 3 months. RMMG 2027 = EUR 970 (Decreto-Lei 236-B/2026)",
         "perDependent": null,
         "sourceUrl": "https://www.gov.pt/guias/migrantes-vistos-e-autorizacoes-para-entrar-e-viver-em-portugal",
         "sourceType": "official",
-        "lastVerified": "2026-10-26",
-        "note": "Official requirement: proof of average monthly income over the last 3 months from subordinate or independent work of at least four RMMG (Lei 23/2007 art. 61-B). 2026 RMMG = EUR 920 (Decreto-Lei 139/2025). 4 x 920 = 3,680/mo; 3,680 x 12 = 44,160/yr (arithmetic, not stated on the page)."
+        "lastVerified": "2027-01-01",
+        "note": "Official requirement: proof of average monthly income over the last 3 months from subordinate or independent work of at least four RMMG (Lei 23/2007 art. 61-B). 2027 RMMG = EUR 970 (Decreto-Lei 236-B/2026, https://files.diariodarepublica.pt/gratuitos/1s/2026/12/25203.pdf). 4 x 970 = 3,880/mo; 3,880 x 12 = 46,560/yr (arithmetic, not stated on the page)."
       },
       "savings": {
         "amount": null,
@@ -255,7 +255,7 @@
       ],
       "officialUrl": "https://www.gov.pt/guias/migrantes-vistos-e-autorizacoes-para-entrar-e-viver-em-portugal",
       "lastVerified": "2026-10-26",
-      "verificationNotes": "Unverified: VFS Global US service fee and USD amount of the EUR 110 visa fee; AIMA permit fee; savings expectation (no official 12x RMMG rule found for the D8 residence visa); dependent income add-on for D8; real AIMA backlog. AIMA lists the D8 permit legal basis as REPSAE art. 88 n.1 with DR 84/2007 arts. 42-G, 42-H. Old app fee EUR 90 and income EUR 3,480 are outdated (now EUR 110 and EUR 3,680). Citizenship is 10 years for US nationals under Lei Organica 1/2026; Constitutional Court ruling number from secondary sources only. Source links changed 2026-11-25: vistos.mne.gov.pt, aima.gov.pt, the New York consulate site and dgert.gov.pt fail TLS for automated and US clients, so they now point to gov.pt, Diario da Republica (Portaria 1563/2007, Decreto-Lei 139/2025) and the AIMA page on gov.pt. The EUR 110 fee and the 60 day decision limit were read on vistos.mne.gov.pt on 2026-10-26; gov.pt does not restate them."
+      "verificationNotes": "Unverified: VFS Global US service fee and USD amount of the EUR 110 visa fee; AIMA permit fee; savings expectation (no official 12x RMMG rule found for the D8 residence visa); dependent income add-on for D8; real AIMA backlog. AIMA lists the D8 permit legal basis as REPSAE art. 88 n.1 with DR 84/2007 arts. 42-G, 42-H. Old app fee EUR 90 and income EUR 3,480 are outdated (now EUR 110 and EUR 3,880). Citizenship is 10 years for US nationals under Lei Organica 1/2026; Constitutional Court ruling number from secondary sources only. Source links changed 2026-11-25: vistos.mne.gov.pt, aima.gov.pt, the New York consulate site and dgert.gov.pt fail TLS for automated and US clients, so they now point to gov.pt, Diario da Republica (Portaria 1563/2007, Decreto-Lei 236-B/2026) and the AIMA page on gov.pt. The EUR 110 fee and the 60 day decision limit were read on vistos.mne.gov.pt on 2026-10-26; gov.pt does not restate them."
     }
   ]
 }

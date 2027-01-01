@@ -46,11 +46,16 @@ struct GoThereApp: App {
                         .environmentObject(themeVM)
                         .environmentObject(purchaseManager)
                         .environmentObject(countrySelection)
+                        .onAppear {
+                            Analytics.setDestination(countrySelection.current)
+                            Analytics.onboardingStep(.onboardingCompleted)
+                        }
                 } else {
                     LoginView()
                         .environmentObject(themeVM)
                         .environmentObject(purchaseManager)
                         .environmentObject(countrySelection)
+                        .onAppear { Analytics.onboardingStep(.onboardingStarted) }
                 }
             }
             .preferredColorScheme(themeVM.colorScheme)

@@ -217,3 +217,11 @@ def test_generated_pages_carry_travel_partners():
     for rel in ("move/us-to-mx/index.html", "mexico/tulum/index.html"):
         got = partners_on(rel)
         assert "expedia_stays" in got and "omio" not in got, rel
+
+
+def test_feed_spells_out_excluded_countries():
+    feed = json.loads((SITE / "api" / "partners.json").read_text(encoding="utf-8"))
+    genki = next(p for p in feed["partners"] if p["id"] == "genki")
+    assert "spain" not in genki["countries"]
+    assert "*" not in genki["countries"]
+    assert "portugal" in genki["countries"]

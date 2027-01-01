@@ -36,6 +36,7 @@ final class VisaWizardViewModel: ObservableObject {
         answers = [:]
         generatedTasks = []
         saveComplete = false
+        Analytics.setVisaPathway(trackId)
         Analytics.log(.wizardStarted, properties: [
             "track_id": trackId,
             "country_id": selectedTrack?.countryId ?? "unknown"

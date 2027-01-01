@@ -32,7 +32,7 @@
     "portugal": {
       "lgbtq": "Marriage equality since 2010, full adoption rights, constitutional anti-discrimination on sexual orientation. Lisbon and Porto are highly inclusive; Algarve is welcoming due to large expat presence. [ILGA-Europe Rainbow 2025]",
       "disabled": "EU Disability Card arrives June 2028. Lisbon metro is ~90% step-free; old-town Porto and Lisbon hills remain a challenge. SNS (public health) is affordable but stretched for non-urgent specialist care.",
-      "single_parent": "D7 visa accepts single-parent applicants with passive income (~€920/month + 30% per child). RSI (social insertion income) available after one year of residency. School lunches subsidised at the SASE rate 1.",
+      "single_parent": "D7 visa accepts single-parent applicants with passive income (~€970/month + 30% per child). RSI (social insertion income) available after one year of residency. School lunches subsidised at the SASE rate 1.",
       "veteran": "US-Portugal totalization in force. VA FMP covers service-connected conditions. Strong US-veteran community in the Algarve and Cascais.",
       "pregnant": "SNS maternity care is free once registered. 120–150 days paid parental leave shared between parents. Lisbon, Porto and Coimbra have public maternity hospitals with English-speaking staff.",
       "neurodivergent": "Adult ND diagnosis is improving but still limited — most expats use private clinics in Lisbon (€500–1000). FPDA and APPDA are the main support associations.",
@@ -89,7 +89,7 @@
       "pregnant": "NFZ covers prenatal and birth fully. 20 weeks maternity leave at 100%, 32 weeks parental leave at 70%. 2021 near-total abortion ban remains a significant consideration; reform stalled in 2025.",
       "neurodivergent": "Adult ND services through NFZ are limited; private psychiatrists in Warsaw and Kraków charge PLN 250–500 per session. JIM Foundation supports autistic adults.",
       "senior": "Karta Polaka (Pole's Card) accelerates residency for Polish-descent applicants. Cost of living low for retirees (~€1500/month comfortable). Healthcare quality solid but slower than Western EU.",
-      "trans": "No gender recognition law. Since a March 2025 Supreme Court ruling you apply to a court directly instead of suing your parents, but the process still runs through the courts and results vary. HRT via private endocrinologists in Warsaw and Kraków. [TGEU]",
+      "trans": "No dedicated law, but legal gender change through the courts (correcting a Polish birth certificate) is common and usually succeeds. The March 2025 ruling ending lawsuits against parents is applied unevenly. Courts usually want psychologist and psychiatrist opinions; HRT is often asked about but not required. Takes 2 to 3 months up to 2 years, often slower in Warsaw and Kraków. A separate name change at the civil registry (USC) takes about a month. Born abroad? Check with a local trans group first. [TGEU]",
       "trans_sources": [{"label": "TGEU on the 2025 Supreme Court ruling", "url": "https://www.tgeu.org/supreme-court-poland-reforms-legal-gender-recognition/"}],
       "trans_verified": "2026-11-03",
       "poc": "EU and constitutional anti-discrimination protections apply, but Poland is ethnically homogeneous and ECRI's 2023 report flags discrimination against Roma plus antisemitism; Warsaw and Krakow are the most international. [ECRI Poland 2023]"
