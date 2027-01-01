@@ -1,1 +1,3 @@
 *.pdf binary
+# These run in bash, so keep LF line endings on Windows too.
+marketing/tools/*.sh text eol=lf

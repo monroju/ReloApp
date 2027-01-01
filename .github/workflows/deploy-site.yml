@@ -1,0 +1,80 @@
+name: Deploy site
+
+# Publishes marketing/landing-page from main to getgothere.app.
+# Runs when a merge changes the site, and every four hours to pick up merges marked [skip ci],
+# because GitHub does not start any workflow for those.
+#
+# One time setup: run marketing/tools/setup_site_deploy.sh on the computer that deploys today.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "marketing/landing-page/**"
+      - ".github/workflows/deploy-site.yml"
+  schedule:
+    - cron: "17 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      allow_delete:
+        description: "Also delete files on the server that are not in the repository"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: false
+
+env:
+  SRC: marketing/landing-page/
+  HOST: ubuntu@54.152.75.2
+  # "/" when the key is limited to the site folder, otherwise the full path.
+  DEST: ${{ vars.SITE_DEPLOY_PATH }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Check the one time setup
+        id: setup
+        env:
+          KEY: ${{ secrets.SITE_DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.SITE_DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$KEY" ] || [ -z "$KNOWN" ] || [ -z "$DEST" ]; then
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+              echo "::notice::Site deploy is not set up yet, so this scheduled run does nothing."
+              exit 0
+            fi
+            echo "::error::Site deploy is not set up yet. Run marketing/tools/setup_site_deploy.sh once."
+            exit 1
+          fi
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/site_deploy && chmod 600 ~/.ssh/site_deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        if: steps.setup.outputs.ready == 'true'
+        env:
+          ALLOW_DELETE: ${{ inputs.allow_delete || 'false' }}
+        run: bash marketing/tools/publish_site.sh
+
+      - name: Remove the key
+        if: always()
+        run: rm -f ~/.ssh/site_deploy
+
+      - name: Compare the live site with main
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          live=$(curl -fsSL --max-time 30 "https://getgothere.app/api/visas.json?run=$GITHUB_RUN_ID" | sha256sum | cut -d' ' -f1) || true
+          here=$(sha256sum < "${SRC}api/visas.json" | cut -d' ' -f1)
+          if [ "$live" = "$here" ]; then echo "The live visa figures match main."
+          else echo "::warning::The live api/visas.json does not match main yet. It can be a cache."; fi
