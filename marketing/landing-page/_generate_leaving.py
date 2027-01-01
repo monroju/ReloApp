@@ -34,8 +34,8 @@ PATHS = [
     {
         "id": "spain-dnv", "flag": "🇪🇸", "name": "Spain Digital Nomad Visa",
         "fits": "Remote workers employed by (or freelancing for) companies outside Spain.",
-        "fig": '€2,572 a month from employers or clients outside Spain. +€964.50 for the first family member, +€321.50 for each one after.',
-        "facts": [('Basis', "200% of Spain's 2027 minimum wage (€1,286/month, 14 payments), using the rule in the official FAQ"), ('Work', 'Remote, for companies or clients outside Spain'), ('Path to permanent residency', '5 years'), ('Citizenship', '10 years')],
+        "fig": '€3,000.67 a month from employers or clients outside Spain. +€1,125.25 for the first family member, +€375.08 for each one after. Consulates may use the monthly wage instead: €2,572.',
+        "facts": [('Basis', "200% of Spain's 2027 minimum wage counted over the year (€18,004 x 2 / 12). The official FAQ uses the monthly wage (€1,286 x 2 = €2,572)"), ('Work', 'Remote, for companies or clients outside Spain'), ('Path to permanent residency', '5 years'), ('Citizenship', '10 years')],
         "src": [('Spain digital nomad FAQ', 'https://www.inclusion.gob.es/documents/d/unidadgrandesempresas/digital-nomad-faqs-english'), ('BOE: 2027 minimum wage', 'https://www.boe.es/buscar/act.php?id=BOE-A-2026-24189')],
         "checked": UPDATED,
         "seed": [], "steps": [("Use the Spain document steps above", "Passport, apostilles, sworn translations, consulate jurisdiction and health insurance work the same way."), ("Add proof of your remote work", "Your contract or client agreements and recent payslips or invoices showing the income threshold.")], "guide": "/compare/spain-nlv-vs-dnv/",
