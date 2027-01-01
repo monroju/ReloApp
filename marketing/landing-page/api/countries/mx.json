@@ -47,21 +47,21 @@
       "fees": [
         {
           "label": "Consular visa fee (SRE, Ley Federal de Derechos art. 22-III-d)",
-          "amount": 56,
+          "amount": 88,
           "currency": "USD",
-          "sourceUrl": "https://consulmex.sre.gob.mx/sandiego/images/visas/ingles/5a_Temporary_Resident_Visa_-_Economic_Solvency.pdf",
+          "sourceUrl": "https://consulmex.sre.gob.mx/sandiego/images/DSC24316.-%20Anexo%201_Tabla%20actualizacion%20derechos%20dolares%20LFD%202027.pdf",
           "sourceType": "official",
-          "lastVerified": "2026-10-26",
-          "note": "LFD (text updated by RMF DOF 28-12-2025, https://www.diputados.gob.mx/LeyesBiblio/pdf/LFD.pdf) sets MXN 990.79 for ordinary visas; consulates charge it in USD. USD 56 is stated on 2026 sheets from San Diego (cash only), Washington DC, New York, New Brunswick and Las Vegas. Older pages show USD 54 (Houston 2025, Atlanta, Saint Paul) or USD 53 (Orlando 2024). Non-refundable if refused."
+          "lastVerified": "2027-01-01",
+          "note": "From 1 Jan 2027 LFD art. 22-III-d sets MXN 1,639.80 for ordinary visas (reform DOF 13-11-2026, https://www.diputados.gob.mx/LeyesBiblio/pdf/LFD.pdf). The foreign ministry's 2027 dollar table of 18 Dec 2026 lists USD 88. The 2026 fee was MXN 990.79 (USD 56), and some consulate visa sheets may still show it. Non-refundable if refused."
         },
         {
           "label": "INM temporary resident card, 1 year (canje), LFD art. 8-VI-a",
-          "amount": 11140.74,
+          "amount": 11571.89,
           "currency": "MXN",
-          "sourceUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFD.pdf",
+          "sourceUrl": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2027/rmf/anexos/Anexo4_RMF2027_DOF-29122026.pdf",
           "sourceType": "official",
-          "lastVerified": "2026-10-26",
-          "note": "Approx USD 597 at 18.6670. Amount reformed DOF 07-11-2025, in force 1 Jan 2026 (roughly double the 2025 fee of about MXN 5,570). INM canje table shows MXN 11,141 at 100%; the 50% rate applies only to family unity, job offer or invitation cases (https://www.inm.gob.mx/mpublic/publico/inm-tramites.html?a=thgeGuQHx2k%3D&tr=hyBh72VpD1w%3D&h_sdp00=giUnJ9XgtISVcdYJXduIGw%3D%3D&h_dsplp02=es), so economic-solvency applicants pay full. Renewal fees (LFD art. 8-VI): 2 years MXN 16,693.36; 3 years MXN 21,142.58; 4 years MXN 25,057.82. The brief's '~$300 INM card' is outdated."
+          "lastVerified": "2027-01-01",
+          "note": "Approx USD 622 at 18.593. 2027 amount from Anexo 4 RMF 2027 (DOF 29-12-2026, https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2027/rmf/anexos/Anexo4_RMF2027_DOF-29122026.pdf), up from MXN 11,140.74 in 2026. INM table shows MXN 11,572 at 100%; the 50% rate applies only to family unity, job offer or invitation cases (https://www.inm.gob.mx/mpublic/publico/inm-tramites.html?a=thgeGuQHx2k%3D&tr=hyBh72VpD1w%3D&h_sdp00=giUnJ9XgtISVcdYJXduIGw%3D%3D&h_dsplp02=es), so economic-solvency applicants pay full. Renewal fees (LFD art. 8-VI): 2 years MXN 16,693.36; 3 years MXN 21,142.58; 4 years MXN 25,057.82. The brief's '~$300 INM card' is outdated."
         }
       ],
       "duration": {
@@ -103,7 +103,7 @@
         {
           "order": 2,
           "title": "Attend the interview with solvency proof and pay the visa fee",
-          "detail": "Bring the application form, passport, photo, 12 months of bank/investment statements or 6 months of income/pension statements (originals, bank-stamped if printed online), and pay the fee (USD 56 at most consulates). Biometrics are taken.",
+          "detail": "Bring the application form, passport, photo, 12 months of bank/investment statements or 6 months of income/pension statements (originals, bank-stamped if printed online), and pay the fee (USD 88 from 1 January 2027). Biometrics are taken.",
           "sourceUrl": "https://consulmex.sre.gob.mx/sandiego/images/visas/ingles/5a_Temporary_Resident_Visa_-_Economic_Solvency.pdf"
         },
         {
@@ -121,7 +121,7 @@
         {
           "order": 5,
           "title": "Apply for canje at INM within 30 calendar days of entry",
-          "detail": "File 'Expedición de documento por canje' at an INM office: passport, FMM, visa, formato básico, and proof of payment of the card fee (MXN 11,140.74 for 1 year in 2026).",
+          "detail": "File 'Expedición de documento por canje' at an INM office: passport, FMM, visa, formato básico, and proof of payment of the card fee (MXN 11,571.89 for 1 year in 2027).",
           "sourceUrl": "https://www.inm.gob.mx/static/Tramites/expedicion_documento_canje.pdf"
         },
         {
@@ -133,7 +133,7 @@
       ],
       "officialUrl": "https://consulmex.sre.gob.mx/houston/images/lineamientos-visas-25-jul-2025.pdf",
       "lastVerified": "2026-10-26",
-      "verificationNotes": "Legal basis changed: since Aug 2025 thresholds are set in UMA (680 days income / 11,460 days balance), not minimum wage (300 / 5,000 days). Consulate USD figures vary from USD 4,049 to 4,786 (income) and USD 68,241 to 79,773 (balance); Washington DC still publishes the old minimum-wage figures in MXN. Lineamientos read from the copy hosted by the Houston consulate (DOF direct page did not load). INM card fee doubled for 2026 (MXN 11,140.74). Unverified: INM canje processing time; that the first card at canje is always 1 year (inferred from INM fee table); per-dependent amounts for this route; SRE naturalisation web page blocked by a bot check, so the DNN-3 form was used instead."
+      "verificationNotes": "Legal basis changed: since Aug 2025 thresholds are set in UMA (680 days income / 11,460 days balance), not minimum wage (300 / 5,000 days). Consulate USD figures vary from USD 4,049 to 4,786 (income) and USD 68,241 to 79,773 (balance); Washington DC still publishes the old minimum-wage figures in MXN. Lineamientos read from the copy hosted by the Houston consulate (DOF direct page did not load). INM card fee for 2027 is MXN 11,571.89. Unverified: INM canje processing time; that the first card at canje is always 1 year (inferred from INM fee table); per-dependent amounts for this route; SRE naturalisation web page blocked by a bot check, so the DNN-3 form was used instead."
     },
     {
       "id": "mx_perm",
@@ -175,21 +175,21 @@
       "fees": [
         {
           "label": "Consular visa fee (SRE, Ley Federal de Derechos art. 22-III-d)",
-          "amount": 56,
+          "amount": 88,
           "currency": "USD",
-          "sourceUrl": "https://consulmex.sre.gob.mx/sandiego/images/visas/espanol/7a_Residente_Permanente_por_jubilacion_o_pension.pdf",
+          "sourceUrl": "https://consulmex.sre.gob.mx/sandiego/images/DSC24316.-%20Anexo%201_Tabla%20actualizacion%20derechos%20dolares%20LFD%202027.pdf",
           "sourceType": "official",
-          "lastVerified": "2026-10-26",
-          "note": "LFD sets MXN 990.79; San Diego 2026 charges USD 56 cash, non-refundable. Older consulate pages show USD 54."
+          "lastVerified": "2027-01-01",
+          "note": "LFD sets MXN 1,639.80 from 1 Jan 2027; the foreign ministry's 2027 dollar table lists USD 88. Non-refundable. The 2026 fee was USD 56."
         },
         {
           "label": "INM permanent resident card (canje), LFD art. 8-VII",
-          "amount": 13578.96,
+          "amount": 14104.47,
           "currency": "MXN",
-          "sourceUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFD.pdf",
+          "sourceUrl": "https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2027/rmf/anexos/Anexo4_RMF2027_DOF-29122026.pdf",
           "sourceType": "official",
-          "lastVerified": "2026-10-26",
-          "note": "Approx USD 727 at 18.6670. Reformed DOF 07-11-2025, in force 1 Jan 2026 (2025 fee about MXN 6,789). INM canje table: MXN 13,579 at 100%; the 50% rate is only for family unity, job offer or invitation cases, so pensioners pay full."
+          "lastVerified": "2027-01-01",
+          "note": "Approx USD 759 at 18.593. 2027 amount from Anexo 4 RMF 2027 (DOF 29-12-2026, https://www.sat.gob.mx/minisitio/NormatividadRMFyRGCE/documentos2027/rmf/anexos/Anexo4_RMF2027_DOF-29122026.pdf), up from MXN 13,578.96 in 2026. INM table: MXN 14,104 at 100%; the 50% rate is only for family unity, job offer or invitation cases, so pensioners pay full."
         }
       ],
       "duration": {
@@ -231,7 +231,7 @@
         {
           "order": 2,
           "title": "Attend the interview with pension or savings proof and pay the visa fee",
-          "detail": "Bring the application, passport, photo, 6 months of pension income statements or 12 months of investment/bank statements (originals with bank stamp), and pay USD 56. Interview and biometrics on the day.",
+          "detail": "Bring the application, passport, photo, 6 months of pension income statements or 12 months of investment/bank statements (originals with bank stamp), and pay USD 88. Interview and biometrics on the day.",
           "sourceUrl": "https://consulmex.sre.gob.mx/sandiego/images/visas/espanol/7a_Residente_Permanente_por_jubilacion_o_pension.pdf"
         },
         {
@@ -249,7 +249,7 @@
         {
           "order": 5,
           "title": "Apply for canje at INM within 30 calendar days of entry",
-          "detail": "File 'Expedición de documento por canje' with passport, FMM, visa, formato básico and proof of paying MXN 13,578.96.",
+          "detail": "File 'Expedición de documento por canje' with passport, FMM, visa, formato básico and proof of paying MXN 14,104.47.",
           "sourceUrl": "https://www.inm.gob.mx/static/Tramites/expedicion_documento_canje.pdf"
         },
         {
@@ -261,7 +261,7 @@
       ],
       "officialUrl": "https://consulmex.sre.gob.mx/houston/images/lineamientos-visas-25-jul-2025.pdf",
       "lastVerified": "2026-10-26",
-      "verificationNotes": "Thresholds are now 1,140 UMA days pension income / 45,850 UMA days balance (Lineamientos 2025), not 500 / 20,000 days of minimum wage. Pension income only on the income route. Consulate USD figures vary (San Diego USD 6,788 / 273,025; Saint Paul USD 7,350 / 367,650, undated). INM card fee doubled for 2026 (MXN 13,578.96). Ley de Migración art. 52-IX vs art. 54 wording on work permission conflicts. Not verified: INM canje processing time; LA, Chicago and New York permanent-resident USD figures (pages not retrieved); per-dependent requirements."
+      "verificationNotes": "Thresholds are now 1,140 UMA days pension income / 45,850 UMA days balance (Lineamientos 2025), not 500 / 20,000 days of minimum wage. Pension income only on the income route. Consulate USD figures vary (San Diego USD 6,788 / 273,025; Saint Paul USD 7,350 / 367,650, undated). INM card fee for 2027 is MXN 14,104.47. Ley de Migración art. 52-IX vs art. 54 wording on work permission conflicts. Not verified: INM canje processing time; LA, Chicago and New York permanent-resident USD figures (pages not retrieved); per-dependent requirements."
     }
   ]
 }
