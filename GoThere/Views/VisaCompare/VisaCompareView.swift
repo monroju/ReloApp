@@ -94,6 +94,7 @@ struct VisaCompareView: View {
         }
         .onAppear {
             Analytics.log(.visaCompareViewed, properties: ["country_id": initialCountryId ?? "all"])
+            if let cc = initialCountryId { Analytics.guideOpened("visas", cc: cc) }
             ReviewPromptService.recordAndMaybeRequest(.visaCompareViewed)
         }
     }
