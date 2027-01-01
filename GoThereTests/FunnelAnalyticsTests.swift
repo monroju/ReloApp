@@ -12,6 +12,12 @@ final class FunnelAnalyticsTests: XCTestCase {
         XCTAssertNil(Analytics.enrich(.notificationOpened, ["source": "push"])["paywall_placement"])
     }
 
+    func testGuideOpenedEventName() {
+        // Name is shared with Android and the Q1 2027 PostHog decision query.
+        XCTAssertEqual(AnalyticsEvent.guideOpened.rawValue, "guide_opened")
+        XCTAssertNil(Analytics.enrich(.guideOpened, ["cc": "spain", "guide": "healthcare"])["paywall_placement"])
+    }
+
     func testExplicitPlacementWins() {
         let props = Analytics.enrich(.paywallViewed, ["source": "a", "paywall_placement": "b"])
         XCTAssertEqual(props["paywall_placement"] as? String, "b")

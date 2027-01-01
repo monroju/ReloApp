@@ -18,6 +18,7 @@ enum AnalyticsEvent: String {
     case onboardingCompleted = "onboarding_completed"
     case destinationSelected = "destination_selected"   // props `destination`, `previous`, `placement`
     case affiliateClicked = "affiliate_clicked"         // props `partner_id`, `placement`, `destination`
+    case guideOpened = "guide_opened"                   // props `cc`, `guide`
 
     // Wizard funnel
     case wizardStarted = "wizard_started"
@@ -152,6 +153,11 @@ enum Analytics {
     /// Only for links that carry our tracking code.
     static func affiliateClicked(_ partnerId: String, placement: String, destination: String) {
         log(.affiliateClicked, properties: ["partner_id": partnerId, "placement": placement, "destination": destination])
+    }
+
+    /// A country guide screen opened (Resources tab destinations, visa comparison).
+    static func guideOpened(_ guide: String, cc: String) {
+        log(.guideOpened, properties: ["cc": cc, "guide": guide])
     }
 
     /// Fires each onboarding step once per install. People who installed before this version

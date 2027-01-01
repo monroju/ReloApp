@@ -54,6 +54,7 @@ struct ResourcesView: View {
                     // into the tool that matches their situation/tier.
                     NavigationLink {
                         StartHereView(initialCountryId: countrySelection.current)
+                            .onAppear { Analytics.guideOpened("start_here", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "signpost.right.fill")
@@ -87,6 +88,7 @@ struct ResourcesView: View {
                     if countrySelection.current == DestinationConfig.spain {
                         NavigationLink {
                             CitaMonitorView()
+                                .onAppear { Analytics.guideOpened("cita_monitor", cc: countrySelection.current) }
                         } label: {
                             HStack(spacing: 12) {
                                 Image(systemName: "calendar.badge.clock")
@@ -120,6 +122,7 @@ struct ResourcesView: View {
                     // Targets the lower/middle-class "I can't afford it" wall.
                     NavigationLink {
                         MoveCostCalculatorView(initialCountryId: countrySelection.current)
+                            .onAppear { Analytics.guideOpened("move_cost", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "dollarsign.circle.fill")
@@ -151,6 +154,7 @@ struct ResourcesView: View {
                     // Moving-with-kids guide — free middle-class family hook.
                     NavigationLink {
                         FamilyMoveView(initialCountryId: countrySelection.current)
+                            .onAppear { Analytics.guideOpened("family", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "figure.2.and.child.holdinghands")
@@ -182,6 +186,7 @@ struct ResourcesView: View {
                     // Bring-your-job kit — free middle-class remote-worker hook.
                     NavigationLink {
                         RemoteWorkView()
+                            .onAppear { Analytics.guideOpened("remote_work", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "laptopcomputer.and.arrow.down")
@@ -213,6 +218,7 @@ struct ResourcesView: View {
                     // Healthcare cost comparison — free middle-class hook.
                     NavigationLink {
                         HealthcareCompareView(initialCountryId: countrySelection.current)
+                            .onAppear { Analytics.guideOpened("healthcare", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "cross.case.fill")
@@ -244,6 +250,7 @@ struct ResourcesView: View {
                     // Money & Insurance — visa-compliant health cover + expat banking.
                     NavigationLink {
                         MoneyInsuranceView(initialCountryId: countrySelection.current)
+                            .onAppear { Analytics.guideOpened("money_insurance", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "creditcard.fill")
@@ -275,6 +282,7 @@ struct ResourcesView: View {
                     // Move-timeline generator — free middle-class planner hook.
                     NavigationLink {
                         RelocationTimelineView()
+                            .onAppear { Analytics.guideOpened("timeline", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "calendar.badge.clock")
@@ -306,6 +314,7 @@ struct ResourcesView: View {
                     // Investment-migration routes — upper-tier "second passport / Plan B".
                     NavigationLink {
                         InvestmentMigrationView()
+                            .onAppear { Analytics.guideOpened("investment", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "chart.line.uptrend.xyaxis")
@@ -337,6 +346,7 @@ struct ResourcesView: View {
                     // Concierge tier — upper-tier upsell (waitlist scaffold, no live SKU yet).
                     NavigationLink {
                         ConciergeView()
+                            .onAppear { Analytics.guideOpened("concierge", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "star.circle.fill")
@@ -376,6 +386,7 @@ struct ResourcesView: View {
                     // Policy Watch — in-app home for the us_policy_alerts channel.
                     NavigationLink {
                         PolicyWatchView()
+                            .onAppear { Analytics.guideOpened("policy_watch", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "bell.badge.fill")
@@ -407,6 +418,7 @@ struct ResourcesView: View {
                     // Rights & Safety — promotes inclusivity/safety data to a headline tool.
                     NavigationLink {
                         RightsSafetyView()
+                            .onAppear { Analytics.guideOpened("rights_safety", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "heart.text.square.fill")
@@ -438,6 +450,7 @@ struct ResourcesView: View {
                     // Continuity of Care — per-country meds availability + border rules.
                     NavigationLink {
                         CareContinuityView(countryId: countrySelection.current)
+                            .onAppear { Analytics.guideOpened("care_continuity", cc: countrySelection.current) }
                     } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "pills.fill")
