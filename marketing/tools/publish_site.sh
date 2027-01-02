@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Copies marketing/landing-page to the web server. Used by .github/workflows/deploy-site.yml.
+# Copies marketing/landing-page to the web server. Manual fallback: the site normally deploys
+# from the Mac Mini over WireGuard (launchd com.gothere.site-deploy, ~/gothere-site-deploy on the Mini),
+# which polls main every 10 minutes. Needs GNU rsync (macOS openrsync does not report deletions).
 # Stops before changing anything if it would delete a live file that is not in the repository.
 set -euo pipefail
 
