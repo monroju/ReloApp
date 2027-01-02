@@ -148,10 +148,11 @@ def test_spain_lead_box_is_grupo_abrazo():
     assert not any(d in text for d in DASHES)
 
 
-def test_other_topics_unchanged():
+def test_other_topics_show_no_box():
+    # Grupo Abrazo is Spain only, and the generic intro form was retired on 2026-12-14 (#45).
     for topic in ("portugal_visa", "general", "italy_descent", "descent"):
         html = expert_lead_box(topic, "t")
-        assert "grupo_abrazo" not in html and "vetted" in html, topic
+        assert "grupo_abrazo" not in html and "<form" not in html, topic
 
 
 def test_abrazo_on_every_spain_page_once():
