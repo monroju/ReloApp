@@ -269,13 +269,16 @@ final class PurchaseManager: ObservableObject {
     // MARK: - Purchase + restore
 
     func purchase(_ product: Product) async throws {
-        let source = Analytics.paywallSource
-        Analytics.log(.purchaseStarted, properties: [
+        let base: [String: Any] = [
             "product_id": product.id,
-            "source": source,
+            "source": Analytics.paywallSource,
             "price": (product.price as NSDecimalNumber).doubleValue,
             "currency": product.priceFormatStyle.currencyCode
-        ])
+        ]
+        func logFailed(_ reason: String) {
+            Analytics.log(.purchaseFailed, properties: base.merging(["reason": reason]) { _, new in new })
+        }
+        Analytics.log(.purchaseStarted, properties: base)
         do {
             let result = try await product.purchase()
             switch result {
@@ -284,15 +287,15 @@ final class PurchaseManager: ObservableObject {
                 await updatePurchased(transaction, report: .purchaseCompleted)
                 await transaction.finish()
             case .userCancelled:
-                Analytics.log(.purchaseFailed, properties: ["product_id": product.id, "reason": "user_cancelled", "source": source])
+                logFailed("user_cancelled")
             case .pending:
-                Analytics.log(.purchaseFailed, properties: ["product_id": product.id, "reason": "pending", "source": source])
+                logFailed("pending")
                 purchaseErrorMessage = String(localized: "Your purchase is waiting for approval. You'll get access as soon as it goes through.")
             @unknown default:
                 break
             }
         } catch {
-            Analytics.log(.purchaseFailed, properties: ["product_id": product.id, "reason": "exception", "source": source])
+            logFailed("exception")
             purchaseErrorMessage = String(localized: "The purchase couldn't be completed. You weren't charged. Please try again.")
             throw error
         }

@@ -56,7 +56,7 @@ final class TaskRepository: ObservableObject {
                     self.tasks = docs.compactMap { doc in
                         var task = try? doc.data(as: TaskItem.self)
                         task?.id = doc.documentID
-                        return task
+                        return task.map(SeedCorrections.fix)
                     }
                 }
                 // First snapshot tells us auth is ready — kick off seed for

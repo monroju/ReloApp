@@ -7,7 +7,16 @@
       "name": "Genki",
       "category": "health_insurance",
       "countries": [
-        "*"
+        "portugal",
+        "mexico",
+        "canada",
+        "ireland",
+        "italy",
+        "germany",
+        "poland",
+        "argentina",
+        "hungary",
+        "uk_ancestry"
       ],
       "blurb": "International health insurance for people living abroad (Genki Native), billed monthly. Genki says it suits most visas and residence permits that accept international health insurance and gives you a Certificate of Insurance in English. Approval is up to the authorities, so check what yours asks for before you pay.",
       "url": "https://genki.world/products/native?with=gothere"

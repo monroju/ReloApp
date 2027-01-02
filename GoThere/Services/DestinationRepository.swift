@@ -75,7 +75,7 @@ final class DestinationRepository: ObservableObject {
                     self?.destinationTasks = docs.compactMap { doc in
                         var task = try? doc.data(as: DestinationTask.self)
                         task?.id = doc.documentID
-                        return task
+                        return task.map(SeedCorrections.fix)
                     }
                 }
             }

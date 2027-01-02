@@ -39,8 +39,8 @@ struct VisaInfo: Identifiable, Hashable {
     /// Populated for passive-income / DNV / retiree tracks. Refresh annually alongside
     /// VisaCatalog's "thresholds reflect 2025-2026 rules" note.
     var monthlyIncomeEUR: Int? = nil
-    /// Per-dependent income add-on as a fraction of the base threshold (e.g. 0.25
-    /// = +25% per dependent for Spain NLV per IPREM). Nil for visas with no
+    /// Per-dependent income add-on as a fraction of the base threshold (e.g. 0.25 for
+    /// Spain NLV: +100% IPREM = €600 = 25% of the €2,400 base). Nil for visas with no
     /// formal per-dependent income rule.
     /// Foundation Wave 1 — unblocks per-dependent affordability math.
     var dependentMultiplier: Double? = nil

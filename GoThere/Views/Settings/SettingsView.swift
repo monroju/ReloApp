@@ -13,6 +13,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var showPaywall = false
+    @State private var showDebugEvents = false
     @State private var isRestoring = false
     @State private var restoreMessage: String?
     @State private var showDeleteConfirm = false
@@ -258,8 +259,13 @@ struct SettingsView: View {
             Link("Privacy Policy", destination: URL(string: "https://getgothere.app/privacy.html")!)
             Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
             Link("Contact Support", destination: URL(string: "mailto:gabriel@getgothere.app")!)
+            if showDebugEvents {
+                NavigationLink("Debug: analytics events") { DebugEventsView() }
+            }
         } footer: {
+            // Five taps, and only in simulator or TestFlight builds.
             Text("GoThere \(appVersion)")
+                .onTapGesture(count: 5) { if Analytics.isInternalBuild { showDebugEvents = true } }
         }
     }
 

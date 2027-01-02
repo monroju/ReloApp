@@ -72,6 +72,7 @@ struct GoThereTopBar: ViewModifier {
                 let isUnlocked = purchaseManager.isCountryUnlocked(dest.id)
                 Button {
                     if isUnlocked {
+                        Analytics.destinationSelected(dest.id, previous: countrySelection.current, placement: "top_bar")
                         countrySelection.current = dest.id
                     } else {
                         lockedCountry = LockedCountry(id: dest.id, name: dest.displayName, flag: dest.flagEmoji)
